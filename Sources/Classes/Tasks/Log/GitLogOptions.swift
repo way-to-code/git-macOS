@@ -39,6 +39,23 @@ public class GitLogOptions: ArgumentConvertible {
     /// Do not fetch commits with more than one parent
     public var noMerges: Bool = false
     
+    /// Follow only the first parent of a merge commit, so the commits a merge brings are left out.
+    ///
+    /// This equals to git log `--first-parent`
+    public var firstParent: Bool = false
+    
+    /// References to list log records for, with the commits reachable from them. Used when `reference` is not specified.
+    ///
+    /// A reference can be a local branch, a remote one (`origin/main`), a tag or a commit hash.
+    /// When it is empty, but `excludedReferences` is not, the log is listed for `HEAD`.
+    public var includedReferences: [String] = []
+    
+    /// References whose commits are left out of the log, with the commits reachable from them.
+    ///
+    /// Together with `includedReferences` it gives a range: `main` included and `release` excluded
+    /// is equivalent to git log `release..main`.
+    public var excludedReferences: [String] = []
+    
     internal struct ReferenceComparator: ArgumentConvertible {
         var lhsReferenceName: String
         var rhsReferenceName: String
@@ -73,11 +90,28 @@ public class GitLogOptions: ArgumentConvertible {
             arguments.append("--no-merges")
         }
         
+        if firstParent {
+            arguments.append("--first-parent")
+        }
+        
         if let reference = reference {
             arguments.append(contentsOf: reference.toArguments())
         } else if let comparator = compareReference {
             arguments.append(contentsOf: comparator.toArguments())
+        } else if !includedReferences.isEmpty || !excludedReferences.isEmpty {
+            arguments.append(contentsOf: rangeArguments())
         }
+        
+        return arguments
+    }
+    
+    private func rangeArguments() -> [String] {
+        // With excluded references only git lists nothing, so HEAD is the one included
+        var arguments = includedReferences.isEmpty ? ["HEAD"] : includedReferences
+        arguments.append(contentsOf: excludedReferences.map { "^\($0)" })
+        
+        // A reference with the name of a file must not be read as a path
+        arguments.append("--")
         
         return arguments
     }

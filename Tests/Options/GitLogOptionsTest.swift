@@ -81,6 +81,34 @@ final class GitLogOptionsTest: XCTestCase {
         sut.options.noMerges = true
         sut.assertArguments(equalTo: "--no-merges")
     }
+    
+    func test_toArguments_properlyConvertsFirstParentOptions() {
+        let sut = makeSUT()
+        
+        sut.options.firstParent = false
+        sut.assertArguments(equalTo: "")
+        
+        sut.options.firstParent = true
+        sut.assertArguments(equalTo: "--first-parent")
+    }
+    
+    func test_toArguments_properlyConvertsRangeOptions() {
+        let sut = makeSUT()
+        
+        sut.options.includedReferences = ["main"]
+        sut.assertArguments(equalTo: "main --")
+        
+        sut.options.excludedReferences = ["release", "origin/release"]
+        sut.assertArguments(equalTo: "main ^release ^origin/release --")
+        
+        sut.options.includedReferences = []
+        sut.assertArguments(equalTo: "HEAD ^release ^origin/release --")
+        
+        sut.options.reference = GitLogOptions.Reference(
+            name: "some-test-reference",
+            remote: RepositoryRemoteStub.make("remote-name"))
+        sut.assertArguments(equalTo: "remote-name/some-test-reference")
+    }
 }
 
 // MARK: - SUT
