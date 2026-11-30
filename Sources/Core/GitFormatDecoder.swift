@@ -57,20 +57,37 @@ class GitFormatDecoder {
     /// - Parameter sequence: A string that needs to be escaped for JSON format
     /// - Returns: A JSON-escaped string
     func escapedSequence(_ sequence: String) -> String {
-        var sequence = sequence.trimmingCharacters(in: .whitespacesAndNewlines)
+        let sequence = sequence.trimmingCharacters(in: .whitespacesAndNewlines)
         
-        // see https://www.json.org/json-ru.html
-        sequence = sequence.replacingOccurrences(of: "\\", with: "\\\\")
-        sequence = sequence.replacingOccurrences(of: "//", with: "////")
-        sequence = sequence.replacingOccurrences(of: "\"", with: "\\\"")
-        sequence = sequence.replacingOccurrences(of: "\n", with: "\\n")
-        sequence = sequence.replacingOccurrences(of: "\t", with: "\\t")
-        sequence = sequence.replacingOccurrences(of: "\r", with: "\\r")
-        sequence = sequence.replacingOccurrences(of: "\0", with: "\\u0000")
-        sequence = sequence.replacingOccurrences(of: "\u{8}", with: "\\u0008") // backspace \b
+        // see https://www.json.org: a backslash, a quote and every control character must be escaped, a solidus may stay as it is
+        var escaped = String.UnicodeScalarView()
+        
+        for scalar in sequence.unicodeScalars {
+            switch scalar {
+            case "\\":
+                escaped.append(contentsOf: "\\\\".unicodeScalars)
+                
+            case "\"":
+                escaped.append(contentsOf: "\\\"".unicodeScalars)
+                
+            case "\n":
+                escaped.append(contentsOf: "\\n".unicodeScalars)
+                
+            case "\t":
+                escaped.append(contentsOf: "\\t".unicodeScalars)
+                
+            case "\r":
+                escaped.append(contentsOf: "\\r".unicodeScalars)
+                
+            case _ where scalar.value < 0x20:
+                escaped.append(contentsOf: String(format: "\\u%04x", scalar.value).unicodeScalars)
+                
+            default:
+                escaped.append(scalar)
+            }
+        }
         
         // at last, replace special quotes to a normal quotes
-        sequence = sequence.replacingOccurrences(of: GitFormatEncoder.quotes, with: "\"")
-        return sequence
+        return String(escaped).replacingOccurrences(of: GitFormatEncoder.quotes, with: "\"")
     }
 }

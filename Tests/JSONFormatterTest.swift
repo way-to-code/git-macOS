@@ -65,4 +65,23 @@ class JSONFormatterTest: XCTestCase {
             XCTAssert(object != nil, "Unable to decode an object for character: \(character)")
         }
     }
+    
+    func testFormatDecoderKeepsValues() {
+        let decoder = GitFormatDecoder()
+        let quotes = GitFormatEncoder.quotes
+        
+        let values = ["https://example.com/a//b",
+                      "\"quoted\" \\ backslash",
+                      "line\nnext\ttab\r",
+                      "\u{3}\u{3}start of text",
+                      "form feed \u{C} and color \u{1B}[31m"]
+        
+        for value in values {
+            // A record as git writes it with the format of the encoder
+            let record = "{\(quotes)content\(quotes):\(quotes)\(value)\(quotes)}\(GitFormatEncoder.lineSeparator)"
+            
+            let object: DecoderTestEntity? = decoder.decode(record)
+            XCTAssert(object?.content == value, "The value must be decoded as it is: \(value.debugDescription)")
+        }
+    }
 }
