@@ -225,6 +225,35 @@ final class ProcessSpawn {
         return -1
     }
     
+    /// Returns the length of the longest prefix of the given bytes that does not end in the middle of a UTF-8 character
+    static func completeUTF8Length(of bytes: [UInt8]) -> Int {
+        guard !bytes.isEmpty else { return 0 }
+        
+        // A character takes up to 4 bytes, so only the last 3 bytes may start an incomplete one
+        for distance in 1...min(3, bytes.count) {
+            let byte = bytes[bytes.count - distance]
+            
+            // Skip continuation bytes (10xxxxxx) to find the first byte of the last character
+            guard byte & 0b1100_0000 == 0b1000_0000 else {
+                let length: Int
+                
+                if byte & 0b1000_0000 == 0 {
+                    length = 1
+                } else if byte & 0b1110_0000 == 0b1100_0000 {
+                    length = 2
+                } else if byte & 0b1111_0000 == 0b1110_0000 {
+                    length = 3
+                } else {
+                    length = 4
+                }
+                
+                return distance < length ? bytes.count - distance : bytes.count
+            }
+        }
+        
+        return bytes.count
+    }
+    
     func readStream() {
         func callback(x: UnsafeMutableRawPointer) -> UnsafeMutableRawPointer? {
             let payload = x.assumingMemoryBound(to: Payload.self).pointee
@@ -239,6 +268,9 @@ final class ProcessSpawn {
             let dynamicBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
             defer { dynamicBuffer.deallocate() }
             
+            // Bytes of a character split between two reads wait for the rest of it
+            var pendingBytes: [UInt8] = []
+            
             while !payload.isCancelled {
                 pthread_testcancel()
                 
@@ -247,12 +279,18 @@ final class ProcessSpawn {
                 
                 pthread_testcancel()
                 
-                let array = Array(UnsafeBufferPointer(start: dynamicBuffer, count: readBytes))
-                let tmp = array  + [UInt8(0)]
-                tmp.withUnsafeBufferPointer { ptr in
-                    let data = String(cString: unsafeBitCast(ptr.baseAddress, to: UnsafePointer<CChar>.self))
-                    payload.output?(data)
-                }
+                pendingBytes.append(contentsOf: UnsafeBufferPointer(start: dynamicBuffer, count: readBytes))
+                
+                let completeLength = ProcessSpawn.completeUTF8Length(of: pendingBytes)
+                guard completeLength > 0 else { continue }
+                
+                // Decode the bytes as they are: an output may contain NUL characters (e.g. git status -z)
+                payload.output?(String(decoding: pendingBytes[0..<completeLength], as: UTF8.self))
+                pendingBytes.removeFirst(completeLength)
+            }
+            
+            if !pendingBytes.isEmpty {
+                payload.output?(String(decoding: pendingBytes, as: UTF8.self))
             }
             
             pipe.closePipe(.read)
