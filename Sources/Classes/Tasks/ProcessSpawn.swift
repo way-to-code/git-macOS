@@ -49,6 +49,16 @@ final class ProcessSpawn {
     
     private static var bufferSize = 1024 * 8
     
+    /// How long a cancelled process may take to stop before it is killed. A killed git leaves its lock files behind,
+    /// so it is given enough time to stop on its own
+    private static let terminationTimeout: TimeInterval = 10
+    
+    /// The signals that stop a process. A process never gets them blocked or ignored from the application
+    private static let stopSignals = [SIGTERM, SIGINT, SIGHUP]
+    
+    /// When the signal to stop is sent again to a cancelled process that is still running
+    private static let terminationRetryDelays: [TimeInterval] = [0.05, 0.2, 0.5, 1, 2]
+    
     /// The arguments to be executed.
     let args: [String]
     
@@ -74,43 +84,55 @@ final class ProcessSpawn {
     private var childFDActions = posix_spawn_file_actions_t()
     #endif
     
+    /// The state of a process shared between the thread that runs it, the thread that reads its output and a thread that cancels it
+    private final class State {
+        private let lock = NSLock()
+        private var _isCancelled: Bool = false
+        private var _isFinished: Bool = false
+        
+        /// Indicates whether the process has exited and its status has been collected
+        var isFinished: Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return _isFinished
+        }
+        
+        /// Marks the process as cancelled. Returns false when it has already been cancelled or has finished
+        func cancel() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            
+            guard !_isCancelled && !_isFinished else { return false }
+            
+            _isCancelled = true
+            return true
+        }
+        
+        func finish() {
+            lock.lock()
+            defer { lock.unlock() }
+            _isFinished = true
+        }
+    }
+    
     /// Payload information to be passed to a posix thread
     private final class Payload {
         let pipe: Pipe
         let output: OutputClosure?
-        let pid: pid_t
-        
-        private let _isCancelledLock = NSLock()
-        private var _isCancelled: Bool = false
-        
-        private(set) var isCancelled: Bool {
-            get {
-                _isCancelledLock.lock()
-                defer { _isCancelledLock.unlock() }
-                return _isCancelled
-            }
-            
-            set {
-                _isCancelledLock.lock()
-                defer { _isCancelledLock.unlock() }
-                _isCancelled = newValue
-            }
-        }
+        let state: State
         
         init(
             pipe: Pipe,
             output: OutputClosure?,
-            pid: pid_t
+            state: State
         ) {
             self.pipe = pipe
             self.output = output
-            self.pid = pid
-        }
-        
-        func cancel() {
-            isCancelled = true
+            self.state = state
         }
     }
+    
+    private let state = State()
     
     private var threadPayload: Payload!
     private var threadPayloadRef: UnsafeMutablePointer<Payload>!
@@ -139,7 +161,34 @@ final class ProcessSpawn {
         defer { for case let arg? in argv { free(arg) } }
         defer { for case let env? in envp { free(env) } }
         
-        guard posix_spawn(&pid, argv[0], &childFDActions, nil, argv + [nil], envp + [nil]) >= 0 else {
+        // Start the process in a process group of its own, so a cancellation reaches the processes it starts too
+        var attributes: posix_spawnattr_t? = nil
+        posix_spawnattr_init(&attributes)
+        posix_spawnattr_setpgroup(&attributes, 0)
+        defer { posix_spawnattr_destroy(&attributes) }
+        
+        // A process gets the blocked signals of the thread that starts it. The threads of a dispatch queue, of an
+        // operation queue and of Swift concurrency block SIGTERM, and a process started from them would never get
+        // a cancellation, so the signals that stop a process are unblocked and get their default action back.
+        // The other signals stay as they are: the same threads block SIGALRM, git does not write a part of its
+        // progress then, and the output of git must stay the same.
+        var blockedSignals = sigset_t()
+        pthread_sigmask(SIG_BLOCK, nil, &blockedSignals)
+        
+        var defaultSignals = sigset_t()
+        sigemptyset(&defaultSignals)
+        
+        for signal in ProcessSpawn.stopSignals {
+            sigdelset(&blockedSignals, signal)
+            sigaddset(&defaultSignals, signal)
+        }
+        
+        posix_spawnattr_setsigmask(&attributes, &blockedSignals)
+        posix_spawnattr_setsigdefault(&attributes, &defaultSignals)
+        
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF))
+        
+        guard posix_spawn(&pid, argv[0], &childFDActions, &attributes, argv + [nil], envp + [nil]) == 0 else {
             throw SpawnError.canNotCreatePosixSpawn
         }
         
@@ -162,18 +211,35 @@ final class ProcessSpawn {
     }
     
     func run() throws {
+        defer { state.finish() }
+        
         readStream()
         terminationStatus = try waitSpawn(pid: pid)
     }
     
+    /// Stops the process and the processes it has started. Once they exit, their output ends, and the thread reading it
+    /// finishes on its own. A process that does not stop in time is killed.
     func cancel() {
-        threadPayload?.cancel()
-        pipe.closePipe(.read)
+        guard state.cancel() else { return }
         
-        if let threadId = tid {
-            pthread_cancel(threadId)
-            pthread_join(threadId, nil)
-            tid = nil
+        let pid = self.pid
+        let state = self.state
+        
+        kill(-pid, SIGTERM)
+        
+        // A process that is being started at the moment of the signal may miss it, so the signal is repeated
+        for delay in ProcessSpawn.terminationRetryDelays {
+            DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
+                guard !state.isFinished else { return }
+                
+                kill(-pid, SIGTERM)
+            }
+        }
+        
+        DispatchQueue.global().asyncAfter(deadline: .now() + ProcessSpawn.terminationTimeout) {
+            guard !state.isFinished else { return }
+            
+            kill(-pid, SIGKILL)
         }
     }
     
@@ -260,10 +326,6 @@ final class ProcessSpawn {
             let pipe = payload.pipe
             pipe.closePipe(.write)
             
-            // Set up cancellation
-            pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, nil)
-            pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, nil)
-            
             let bufferSize: size_t = ProcessSpawn.bufferSize
             let dynamicBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
             defer { dynamicBuffer.deallocate() }
@@ -271,13 +333,11 @@ final class ProcessSpawn {
             // Bytes of a character split between two reads wait for the rest of it
             var pendingBytes: [UInt8] = []
             
-            while !payload.isCancelled {
-                pthread_testcancel()
-                
+            // Read until the process and the processes it has started close their output, even after a cancellation:
+            // they are stopped then, and the output ends soon
+            while true {
                 let readBytes = read(pipe.getPipe(.read), dynamicBuffer, bufferSize)
                 guard readBytes > 0 else { break }
-                
-                pthread_testcancel()
                 
                 pendingBytes.append(contentsOf: UnsafeBufferPointer(start: dynamicBuffer, count: readBytes))
                 
@@ -297,9 +357,9 @@ final class ProcessSpawn {
             return nil
         }
         
-        threadPayload = Payload(pipe: pipe, output: output, pid: pid)
+        threadPayload = Payload(pipe: pipe, output: output, state: state)
         threadPayloadRef = UnsafeMutablePointer<Payload>.allocate(capacity: 1)
-        threadPayloadRef.pointee = threadPayload
+        threadPayloadRef.initialize(to: threadPayload)
         
         pthread_create(&tid, nil, callback, threadPayloadRef)
         
