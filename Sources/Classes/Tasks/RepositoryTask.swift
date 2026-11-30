@@ -112,6 +112,11 @@ class RepositoryTask {
             repository.activeTask = nil
         }
         
+        // Before the task finishes: it throws when git fails, and the command must be there to say what failed
+        repository.recordCommand(arguments: [__self.name] + parameters,
+                                 terminationStatus: process.terminationStatus,
+                                 output: output ?? "")
+        
         try __self.finish(terminationStatus: process.terminationStatus)
     }
     

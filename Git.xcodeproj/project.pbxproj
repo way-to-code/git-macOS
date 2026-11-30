@@ -82,6 +82,8 @@
 		7B10B59926B08557000FA67D /* InitOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B10B59726B08557000FA67D /* InitOptions.swift */; };
 		7B110F9123B153F700DBD3CA /* GitLogRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B110F9023B153F600DBD3CA /* GitLogRecord.swift */; };
 		7B110F9223B153FC00DBD3CA /* GitLogRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B110F9023B153F600DBD3CA /* GitLogRecord.swift */; };
+		8DFEA7E0D17EFBF86D4094EF /* GitCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69CC4469028BC711ABCAF4A /* GitCommand.swift */; };
+		0356402A527C9200F0BCB5CC /* GitCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69CC4469028BC711ABCAF4A /* GitCommand.swift */; };
 		7B239D6823E48D020025D052 /* GitLogCompareOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B239D6723E48D020025D052 /* GitLogCompareOptions.swift */; };
 		7B239D6923E48D020025D052 /* GitLogCompareOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B239D6723E48D020025D052 /* GitLogCompareOptions.swift */; };
 		7B239D6C23E4A1F20025D052 /* GitRepository+Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B239D6B23E4A1F20025D052 /* GitRepository+Log.swift */; };
@@ -236,6 +238,7 @@
 		84B122E720C9EDBC00DCAAAA /* GitFormatEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84B122E520C9EDBC00DCAAAA /* GitFormatEncoder.swift */; };
 		84B122EA20C9FD1300DCAAAA /* JSONFormatterTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84B122E820C9FD1300DCAAAA /* JSONFormatterTest.swift */; };
 		A8C4945BA20E4E098C0A92F0 /* ProcessSpawnTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 898460A159B5481392BE84D7 /* ProcessSpawnTest.swift */; };
+		64054115D60A6B32556ACCE9 /* GitCommandTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD4760C176F176E3DD7E8370 /* GitCommandTest.swift */; };
 		84B83761211B78B00031AD29 /* GitFetchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84B83760211B78B00031AD29 /* GitFetchOptions.swift */; };
 		84B83762211B7B480031AD29 /* GitFetchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84B83760211B78B00031AD29 /* GitFetchOptions.swift */; };
 		84B83764211B7DA40031AD29 /* ArgumentConvertible.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84B83763211B7DA40031AD29 /* ArgumentConvertible.swift */; };
@@ -312,6 +315,7 @@
 		7B10B59426B0842C000FA67D /* InitTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InitTask.swift; sourceTree = "<group>"; };
 		7B10B59726B08557000FA67D /* InitOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InitOptions.swift; sourceTree = "<group>"; };
 		7B110F9023B153F600DBD3CA /* GitLogRecord.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GitLogRecord.swift; sourceTree = "<group>"; };
+		B69CC4469028BC711ABCAF4A /* GitCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommand.swift; sourceTree = "<group>"; };
 		7B2165CC2ABF16AA00D57B24 /* Scripts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Scripts; sourceTree = "<group>"; };
 		7B2165D32ABF1F7200D57B24 /* XCFramework */ = {isa = PBXFileReference; lastKnownFileType = folder; path = XCFramework; sourceTree = "<group>"; };
 		7B239D6723E48D020025D052 /* GitLogCompareOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitLogCompareOptions.swift; sourceTree = "<group>"; };
@@ -409,6 +413,7 @@
 		84B122E520C9EDBC00DCAAAA /* GitFormatEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitFormatEncoder.swift; sourceTree = "<group>"; };
 		84B122E820C9FD1300DCAAAA /* JSONFormatterTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONFormatterTest.swift; sourceTree = "<group>"; };
 		898460A159B5481392BE84D7 /* ProcessSpawnTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessSpawnTest.swift; sourceTree = "<group>"; };
+		DD4760C176F176E3DD7E8370 /* GitCommandTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommandTest.swift; sourceTree = "<group>"; };
 		84B83760211B78B00031AD29 /* GitFetchOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitFetchOptions.swift; sourceTree = "<group>"; };
 		84B83763211B7DA40031AD29 /* ArgumentConvertible.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArgumentConvertible.swift; sourceTree = "<group>"; };
 		84B83766211B7F1A0031AD29 /* FetchTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FetchTask.swift; sourceTree = "<group>"; };
@@ -850,6 +855,7 @@
 				8413B9ED20D869E8008F6C97 /* GitReferenceListTest.swift */,
 				84B122E820C9FD1300DCAAAA /* JSONFormatterTest.swift */,
 				898460A159B5481392BE84D7 /* ProcessSpawnTest.swift */,
+				DD4760C176F176E3DD7E8370 /* GitCommandTest.swift */,
 				7B239D7023E4A8D30025D052 /* RepositoryTest.swift */,
 				7BF4296B25685A670064DDB2 /* BranchTest */,
 				84BD16C320D314C10038F377 /* FileManagement */,
@@ -889,6 +895,7 @@
 				84B122D920C9BFE400DCAAAA /* Tasks */,
 				84B122C920C8896100DCAAAA /* GitCredentialsProvider.swift */,
 				7B110F9023B153F600DBD3CA /* GitLogRecord.swift */,
+				B69CC4469028BC711ABCAF4A /* GitCommand.swift */,
 				84DB399B2172159600EC5D97 /* GitLogRecordList.swift */,
 				84B122DF20C9E0B600DCAAAA /* GitReference.swift */,
 				7B41888726B5697A00145F1E /* GitReferenceName.swift */,
@@ -1230,6 +1237,7 @@
 				7B41888B26B582DE00145F1E /* RepositoryDelegate.swift in Sources */,
 				3FB69FC12790CFD4002AD767 /* TagTask.swift in Sources */,
 				7B110F9123B153F700DBD3CA /* GitLogRecord.swift in Sources */,
+				8DFEA7E0D17EFBF86D4094EF /* GitCommand.swift in Sources */,
 				84B122B420C886FD00DCAAAA /* GitRepository.swift in Sources */,
 				7BC384BC245301BD00511F0B /* CherryTask.swift in Sources */,
 				7B10B59926B08557000FA67D /* InitOptions.swift in Sources */,
@@ -1266,6 +1274,7 @@
 				7B52D66423F297AA00D8684E /* GitMergeStatus.swift in Sources */,
 				3FB69FCF2791DA8D002AD767 /* GitTagRecord.swift in Sources */,
 				7B110F9223B153FC00DBD3CA /* GitLogRecord.swift in Sources */,
+				0356402A527C9200F0BCB5CC /* GitCommand.swift in Sources */,
 				84B83765211B7DA40031AD29 /* ArgumentConvertible.swift in Sources */,
 				84B122E720C9EDBC00DCAAAA /* GitFormatEncoder.swift in Sources */,
 				7B3EC4E323F1ACCB00FCCE3B /* GitRepository+Status.swift in Sources */,
@@ -1352,6 +1361,7 @@
 				7BB2A7AA23F161FF00C27EAA /* GitFileStatus.swift in Sources */,
 				84B122EA20C9FD1300DCAAAA /* JSONFormatterTest.swift in Sources */,
 				A8C4945BA20E4E098C0A92F0 /* ProcessSpawnTest.swift in Sources */,
+				64054115D60A6B32556ACCE9 /* GitCommandTest.swift in Sources */,
 				84DB39A421721D0000EC5D97 /* Formatter+Date.swift in Sources */,
 				56466BA5211DBC1D001EF6C3 /* RepositoryRemote.swift in Sources */,
 				8411C3C820D85FEA00B0ED4F /* GitReferenceList.swift in Sources */,

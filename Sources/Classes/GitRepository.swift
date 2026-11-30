@@ -19,6 +19,20 @@ public class GitRepository: Repository {
     private(set) public var credentialsProvider: CredentialsProvider
     private var isTemporaryPath = false
     
+    /// The last command of git this repository has run; nil until one has run.
+    ///
+    /// A repository runs one command at a time, so right after a call returns or throws, this is the last command the call
+    /// ran: the one that failed, when it throws. Read it there, as the next call on the same repository replaces it.
+    public var lastCommand: GitCommand? {
+        lastCommandLock.lock()
+        defer { lastCommandLock.unlock() }
+        
+        return _lastCommand
+    }
+    
+    private let lastCommandLock = NSLock()
+    private var _lastCommand: GitCommand?
+    
     /// Sets up a default path where git executable is located.
     ///
     /// By default /usr/bin/git is used
@@ -279,6 +293,18 @@ public class GitRepository: Repository {
     
     // MARK: - Private
     var activeTask: RepositoryTask?
+    
+    /// Keeps a command the repository has run, with the password of its credentials provider masked.
+    func recordCommand(arguments: [String], terminationStatus: Int32, output: String) {
+        let command = GitCommand(arguments: arguments.map { outputByRemovingSensitiveData(from: $0) },
+                                 terminationStatus: terminationStatus,
+                                 output: outputByRemovingSensitiveData(from: output))
+        
+        lastCommandLock.lock()
+        defer { lastCommandLock.unlock() }
+        
+        _lastCommand = command
+    }
 }
 
 // MARK: - Internal (Stash)
