@@ -107,7 +107,7 @@ class LogComparisonTest: XCTestCase, RepositoryTest {
         guard commits.records.count > 0 else { return }
         
         XCTAssert(commits.records[0].hash == "b04007434ce6c6b42b1a9f8a9162e329c4796d85")
-        XCTAssert(commits.records[0].refNames == "local_remote/comparison, comparison")
+        assert(commits.records[0].refNames, contains: ["local_remote/comparison", "comparison"])
         XCTAssert(commits.records[1].hash == "31e24c018b643e3da8c1f8513596da28ab88e342")
     }
 
@@ -128,7 +128,7 @@ class LogComparisonTest: XCTestCase, RepositoryTest {
         guard commits.records.count > 0 else { return }
         
         XCTAssert(commits.records[0].hash == "dd700a2e7514a0ff65faf0e347f36e3a99b8d138")
-        XCTAssert(commits.records[0].refNames == "HEAD -> master, local_remote/master")
+        assert(commits.records[0].refNames, contains: ["HEAD -> master", "local_remote/master"])
         XCTAssert(commits.records[1].hash == "ba6f6f1cedb456aa4cfe4e83a79e8c83cd922c38")
     }
     
@@ -149,7 +149,7 @@ class LogComparisonTest: XCTestCase, RepositoryTest {
         guard commits.records.count > 0 else { return }
         
         XCTAssert(commits.records[0].hash == "dd700a2e7514a0ff65faf0e347f36e3a99b8d138")
-        XCTAssert(commits.records[0].refNames == "HEAD -> master, local_remote/master")
+        assert(commits.records[0].refNames, contains: ["HEAD -> master", "local_remote/master"])
         XCTAssert(commits.records[1].hash == "ba6f6f1cedb456aa4cfe4e83a79e8c83cd922c38")
     }
     
@@ -170,7 +170,17 @@ class LogComparisonTest: XCTestCase, RepositoryTest {
         guard commits.records.count > 0 else { return }
         
         XCTAssert(commits.records[0].hash == "b04007434ce6c6b42b1a9f8a9162e329c4796d85")
-        XCTAssert(commits.records[0].refNames == "local_remote/comparison, comparison")
+        assert(commits.records[0].refNames, contains: ["local_remote/comparison", "comparison"])
         XCTAssert(commits.records[1].hash == "31e24c018b643e3da8c1f8513596da28ab88e342")
+    }
+    
+    /// Checks that the decoration of a commit has the given references. Since git 2.48 a fetch also creates the HEAD of
+    /// the remote (remote.<name>.followRemoteHEAD), which appears in the decoration as one more reference.
+    private func assert(_ refNames: String, contains expectedNames: [String], line: UInt = #line) {
+        let names = Set(refNames.components(separatedBy: ", "))
+        
+        for name in expectedNames {
+            XCTAssert(names.contains(name), "Expected \(name) in the references \(refNames)", line: line)
+        }
     }
 }
