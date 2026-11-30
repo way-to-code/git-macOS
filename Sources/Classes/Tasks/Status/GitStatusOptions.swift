@@ -24,6 +24,9 @@ public class GitStatusOptions: ArgumentConvertible {
         
         arguments.append("--porcelain")
         
+        // Terminate entries with NUL, so paths are never quoted or escaped
+        arguments.append("-z")
+        
         // Add file names
         for fileName in files {
             arguments.append(fileName)

@@ -29,17 +29,33 @@ class StatusTask: RepositoryTask, TaskRequirable {
         status = GitFileStatusList()
         
         if let output = self.output {
-            for line in output.split(separator: "\n") {
-                guard line.count > 3 else { continue }
-                
-                let fileState = String(line.prefix(2))
-                var fileName = String(line.suffix(from: line.index(line.startIndex, offsetBy: 3)))
-                
-                // When file name contains spaces, need to ensure leading and trailing quoes escapes are removed
-                fileName = fileName.trimmingCharacters(in: CharacterSet(charactersIn: "\"\\"))
-                
-                try? status.add(.init(path: fileName, state: fileState))
+            for fileStatus in StatusTask.parse(output: output) {
+                try? status.add(fileStatus)
             }
         }
+    }
+    
+    // MARK: - Parsing
+    /// Parses the output of git status in the porcelain format with entries terminated by NUL (-z).
+    /// Paths are never quoted in this format, and the entry of a renamed or copied file is followed by its original path.
+    static func parse(output: String) -> [GitFileStatus] {
+        var statuses: [GitFileStatus] = []
+        var entries = output.split(separator: "\0").makeIterator()
+        
+        while let entry = entries.next() {
+            guard entry.count > 3 else { continue }
+            
+            let fileState = String(entry.prefix(2))
+            let fileName = String(entry.dropFirst(3))
+            var originalPath: String?
+            
+            if fileState.contains(GitFileStatus.ModificationState.renamed.rawValue) || fileState.contains(GitFileStatus.ModificationState.copied.rawValue) {
+                originalPath = entries.next().map { String($0) }
+            }
+            
+            statuses.append(GitFileStatus(path: fileName, state: fileState, originalPath: originalPath))
+        }
+        
+        return statuses
     }
 }

@@ -11,8 +11,9 @@
 public class GitFileStatus {
     
     // MARK: - Init
-    internal init(path: String, state: String) {
+    internal init(path: String, state: String, originalPath: String? = nil) {
         self.path = path
+        self.originalPath = originalPath
         
         var lhs: String
         var rhs: String
@@ -31,6 +32,10 @@ public class GitFileStatus {
     /// A path to the file on the disk including file name.
     /// File path is always relative to a repository root.
     public private(set) var path: String
+    
+    /// A path the file had before it was renamed or copied.
+    /// File path is always relative to a repository root. Equals to nil for any other status.
+    public private(set) var originalPath: String?
     
     /// Current file state
     public private(set) var state: State
