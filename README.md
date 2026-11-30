@@ -30,9 +30,9 @@ Git is a high-level swift framework based on the command line Git utility in mac
 
 ## Requirements
 
-- macOS 10.13+
-- Xcode 10+
-- Swift 4.2+
+- macOS 12.0+
+- Xcode 14.3+
+- Swift 5.8+
 - Git for Mac 2.15+
 
 ## Installation
