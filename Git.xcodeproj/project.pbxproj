@@ -173,6 +173,7 @@
 		8406B5D92171FBFB00E381FD /* LogTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8406B5D72171FBFB00E381FD /* LogTask.swift */; };
 		8406B5DE217202BF00E381FD /* LogTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8406B5DC217202BF00E381FD /* LogTest.swift */; };
 		5171FD9570F40C4BE8644AB9 /* LogRangeTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B98025091399C7BAA6B721 /* LogRangeTest.swift */; };
+		BFE0477F3976799AD6B7976E /* LogRecordTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A30157D7C5DB23A5405D676 /* LogRecordTest.swift */; };
 		8406B5E22172036100E381FD /* FileTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8406B5E02172036100E381FD /* FileTest.swift */; };
 		84076614219E0A7D00872938 /* RepositoryStashRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84076613219E0A7D00872938 /* RepositoryStashRecord.swift */; };
 		84076615219E0A7D00872938 /* RepositoryStashRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84076613219E0A7D00872938 /* RepositoryStashRecord.swift */; };
@@ -366,6 +367,7 @@
 		8406B5D72171FBFB00E381FD /* LogTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTask.swift; sourceTree = "<group>"; };
 		8406B5DC217202BF00E381FD /* LogTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTest.swift; sourceTree = "<group>"; };
 		C7B98025091399C7BAA6B721 /* LogRangeTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogRangeTest.swift; sourceTree = "<group>"; };
+		4A30157D7C5DB23A5405D676 /* LogRecordTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogRecordTest.swift; sourceTree = "<group>"; };
 		8406B5E02172036100E381FD /* FileTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTest.swift; sourceTree = "<group>"; };
 		84076613219E0A7D00872938 /* RepositoryStashRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryStashRecord.swift; sourceTree = "<group>"; };
 		84076616219E0B0000872938 /* GitStashRecordList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitStashRecordList.swift; sourceTree = "<group>"; };
@@ -701,6 +703,7 @@
 				8406B5DC217202BF00E381FD /* LogTest.swift */,
 				7B239D7223E4AB700025D052 /* LogComparisonTest.swift */,
 				C7B98025091399C7BAA6B721 /* LogRangeTest.swift */,
+				4A30157D7C5DB23A5405D676 /* LogRecordTest.swift */,
 			);
 			path = LogTest;
 			sourceTree = "<group>";
@@ -1330,6 +1333,7 @@
 				8407985021B12636008F72F5 /* StashDropTask.swift in Sources */,
 				8406B5DE217202BF00E381FD /* LogTest.swift in Sources */,
 				5171FD9570F40C4BE8644AB9 /* LogRangeTest.swift in Sources */,
+				BFE0477F3976799AD6B7976E /* LogRecordTest.swift in Sources */,
 				7BACCD8224485CDE000ECC06 /* RepositoryError.swift in Sources */,
 				7BC384CA24530BD700511F0B /* GitCherryResult.swift in Sources */,
 				7BF4294F2568520D0064DDB2 /* BranchOptions.swift in Sources */,

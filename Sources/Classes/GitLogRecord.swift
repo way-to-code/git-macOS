@@ -38,4 +38,24 @@ public class GitLogRecord: RepositoryLogRecord, Codable {
     
     /// Reference names
     private(set) public var refNames: String
+    
+    init(hash: String,
+         shortHash: String,
+         authorName: String,
+         authorEmail: String,
+         subject: String,
+         parentHashes: String,
+         body: String,
+         commiterDate: Date,
+         refNames: String) {
+        self.hash = hash
+        self.shortHash = shortHash
+        self.authorName = authorName
+        self.authorEmail = authorEmail
+        self.subject = subject
+        self.parentHashes = parentHashes
+        self.body = body
+        self.commiterDate = commiterDate
+        self.refNames = refNames
+    }
 }
