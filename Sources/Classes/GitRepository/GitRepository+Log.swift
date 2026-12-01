@@ -93,7 +93,7 @@ public extension GitRepository {
             }
             
             if rhsReferenceName == nil, let remote = try listRemotes().remotes.first {
-                rhsReferenceName = "\(remote.name)/\(activeReference.name)"
+                rhsReferenceName = "\(remote.name)/\(activeReference.name.localName)"
             }
         }
         
