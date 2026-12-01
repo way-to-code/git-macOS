@@ -56,6 +56,10 @@ public protocol Repository: AnyObject {
     /// - Parameter files: The list of file names to remove from the index. Each file must be afile within the repository folder
     func resetWithStatusCheck(files: [String]) throws -> GitFileStatusList
     
+    /// Resets the current branch, the index and the working tree as the mode of the options says
+    /// - Parameter options: The mode and the commit of the reset
+    func reset(options: GitResetOptions) throws
+    
     /// Discards all local uncommitted changes for the given files
     ///
     /// Both files in index and in the worktreee will be reset.
@@ -198,6 +202,25 @@ public protocol Repository: AnyObject {
     
     /// Performs the git cherry operation with the given options
     func cherry(options: GitCherryOptions) throws -> GitCherryResult
+    
+    /// Writes the index as a tree. The index must have no unmerged entries
+    func writeTree() throws -> GitWriteTreeResult
+    
+    /// Reads a tree into the index, and into the working tree when the options say so
+    /// - Parameter options: The tree and how it is read
+    func readTree(options: GitReadTreeOptions) throws
+    
+    /// Makes a commit of a tree. No branch, HEAD or index changes: the commit is reachable only from a reference pointed at it
+    /// - Parameter options: The tree, the message and the parents of the commit
+    func commitTree(options: GitCommitTreeOptions) throws -> GitCommitTreeResult
+    
+    /// Points a reference at an object, and creates the reference when there is none
+    /// - Parameter options: The reference and the object
+    func updateReference(options: GitUpdateReferenceOptions) throws
+    
+    /// Deletes a reference
+    /// - Parameter options: The reference
+    func deleteReference(options: GitDeleteReferenceOptions) throws
     
     /// Applies a stash with the specified options to the working copy.
     ///

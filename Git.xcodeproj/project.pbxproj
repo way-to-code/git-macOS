@@ -270,6 +270,29 @@
 		84EBAD4B21A3226F002B2F43 /* GitStashApplyOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84EBAD4921A3226F002B2F43 /* GitStashApplyOptions.swift */; };
 		84EF21282172264A0030667A /* RepositoryLogRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84EF21272172264A0030667A /* RepositoryLogRecord.swift */; };
 		84EF21292172264A0030667A /* RepositoryLogRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84EF21272172264A0030667A /* RepositoryLogRecord.swift */; };
+		628FB10D5A1D87A950A419AC /* GitRepository+Tree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501FDB6148D16E25E7405813 /* GitRepository+Tree.swift */; };
+		FD3088CF06065B6EB403348A /* GitRepository+Tree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501FDB6148D16E25E7405813 /* GitRepository+Tree.swift */; };
+		F2D264E1F8DF35C26C5F8B83 /* CommitTreeTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD158644AB01474586BE5454 /* CommitTreeTask.swift */; };
+		0D4B1F11CF84A2415B3C47EE /* CommitTreeTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD158644AB01474586BE5454 /* CommitTreeTask.swift */; };
+		68728DE7FE63B08D50EC16F9 /* GitCommitTreeOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F81477CA677DBDC351C23F4 /* GitCommitTreeOptions.swift */; };
+		534C34604C9B8B3ABDA1C356 /* GitCommitTreeOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F81477CA677DBDC351C23F4 /* GitCommitTreeOptions.swift */; };
+		C4E3EAB75472812C3BDF2519 /* GitReadTreeOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12DE6B835A7D0C4375DC3C4 /* GitReadTreeOptions.swift */; };
+		EC1910A65A82CF36D749657B /* GitReadTreeOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12DE6B835A7D0C4375DC3C4 /* GitReadTreeOptions.swift */; };
+		4926A25B2EA3BEE209376F17 /* ReadTreeTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674948384AD84D086AB1A083 /* ReadTreeTask.swift */; };
+		E6D4721EDFC3F0BDF9DA7444 /* ReadTreeTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674948384AD84D086AB1A083 /* ReadTreeTask.swift */; };
+		A6E28A091994A033F056EC76 /* WriteTreeTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC0126E0400FE6504385A341 /* WriteTreeTask.swift */; };
+		53F2845C8E30627EEAA6C4B7 /* WriteTreeTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC0126E0400FE6504385A341 /* WriteTreeTask.swift */; };
+		9DCA1827484B9D4491906983 /* UpdateRefTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA75B5EB651F3E29E9F46FD /* UpdateRefTask.swift */; };
+		6CB24AC042010686FF69EB88 /* UpdateRefTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA75B5EB651F3E29E9F46FD /* UpdateRefTask.swift */; };
+		B0C42920DC7ED908F9AEDC54 /* TreeTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66605C92846A2E3F7B1A21F5 /* TreeTest.swift */; };
+		88AEE194266F61AD12BDE2E3 /* GitWriteTreeResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5AA2FF0975C2A389579964C /* GitWriteTreeResult.swift */; };
+		26E462D4CF5B4D9BF8005584 /* GitWriteTreeResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5AA2FF0975C2A389579964C /* GitWriteTreeResult.swift */; };
+		8C41ED6BC9EEC2DFDB5E48E2 /* GitCommitTreeResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67DB71436CEC80A9A73E184A /* GitCommitTreeResult.swift */; };
+		3B1F2B3B888A81309B7B5F92 /* GitCommitTreeResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67DB71436CEC80A9A73E184A /* GitCommitTreeResult.swift */; };
+		C50B0890E88843CC2C6266F0 /* GitUpdateReferenceOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C46C00D4821069B379ADA759 /* GitUpdateReferenceOptions.swift */; };
+		E8ECA5D9966B03C603669608 /* GitUpdateReferenceOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C46C00D4821069B379ADA759 /* GitUpdateReferenceOptions.swift */; };
+		AD525957CA45D7BF1598C855 /* GitDeleteReferenceOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD138DFC7E9F7160ABD6969B /* GitDeleteReferenceOptions.swift */; };
+		2DFDE7752D07EC0D47BCD0D1 /* GitDeleteReferenceOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD138DFC7E9F7160ABD6969B /* GitDeleteReferenceOptions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -432,6 +455,18 @@
 		84E331DE21A33A4500E4D620 /* StashApplyTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StashApplyTask.swift; sourceTree = "<group>"; };
 		84EBAD4921A3226F002B2F43 /* GitStashApplyOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitStashApplyOptions.swift; sourceTree = "<group>"; };
 		84EF21272172264A0030667A /* RepositoryLogRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryLogRecord.swift; sourceTree = "<group>"; };
+		501FDB6148D16E25E7405813 /* GitRepository+Tree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GitRepository+Tree.swift"; sourceTree = "<group>"; };
+		DD158644AB01474586BE5454 /* CommitTreeTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommitTreeTask.swift; sourceTree = "<group>"; };
+		0F81477CA677DBDC351C23F4 /* GitCommitTreeOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitTreeOptions.swift; sourceTree = "<group>"; };
+		A12DE6B835A7D0C4375DC3C4 /* GitReadTreeOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitReadTreeOptions.swift; sourceTree = "<group>"; };
+		674948384AD84D086AB1A083 /* ReadTreeTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadTreeTask.swift; sourceTree = "<group>"; };
+		FC0126E0400FE6504385A341 /* WriteTreeTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WriteTreeTask.swift; sourceTree = "<group>"; };
+		1FA75B5EB651F3E29E9F46FD /* UpdateRefTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateRefTask.swift; sourceTree = "<group>"; };
+		66605C92846A2E3F7B1A21F5 /* TreeTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeTest.swift; sourceTree = "<group>"; };
+		C5AA2FF0975C2A389579964C /* GitWriteTreeResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitWriteTreeResult.swift; sourceTree = "<group>"; };
+		67DB71436CEC80A9A73E184A /* GitCommitTreeResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitTreeResult.swift; sourceTree = "<group>"; };
+		C46C00D4821069B379ADA759 /* GitUpdateReferenceOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitUpdateReferenceOptions.swift; sourceTree = "<group>"; };
+		DD138DFC7E9F7160ABD6969B /* GitDeleteReferenceOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitDeleteReferenceOptions.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -539,6 +574,7 @@
 		7B239D6A23E4A1C40025D052 /* GitRepository */ = {
 			isa = PBXGroup;
 			children = (
+				501FDB6148D16E25E7405813 /* GitRepository+Tree.swift */,
 				7BC384C524530A7000511F0B /* GitRepository+Cherry.swift */,
 				7B4F07E7243F18D5009560DA /* GitRepository+CherryPick.swift */,
 				560B1A8B23FFECF000E110DE /* GitRepository+Files.swift */,
@@ -850,6 +886,7 @@
 		84B122BA20C8875600DCAAAA /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				0498F4B76538E27215786CEB /* TreeTest */,
 				84B122C420C887D100DCAAAA /* Info.plist */,
 				84B122BB20C8875600DCAAAA /* CredentialsProviderTest.swift */,
 				8413B9ED20D869E8008F6C97 /* GitReferenceListTest.swift */,
@@ -930,6 +967,8 @@
 		84B122D920C9BFE400DCAAAA /* Tasks */ = {
 			isa = PBXGroup;
 			children = (
+				CB0D1E0F0200A32DEE9A4F32 /* UpdateRef */,
+				AA12959E646CD060DF72D2B1 /* Tree */,
 				84B83763211B7DA40031AD29 /* ArgumentConvertible.swift */,
 				5629A6E1233E17760071DED3 /* ProcessSpawn.swift */,
 				84B122D520C8B82000DCAAAA /* RepositoryTask.swift */,
@@ -1006,6 +1045,38 @@
 				84E331DE21A33A4500E4D620 /* StashApplyTask.swift */,
 			);
 			path = Apply;
+			sourceTree = "<group>";
+		};
+		AA12959E646CD060DF72D2B1 /* Tree */ = {
+			isa = PBXGroup;
+			children = (
+				67DB71436CEC80A9A73E184A /* GitCommitTreeResult.swift */,
+				C5AA2FF0975C2A389579964C /* GitWriteTreeResult.swift */,
+				FC0126E0400FE6504385A341 /* WriteTreeTask.swift */,
+				674948384AD84D086AB1A083 /* ReadTreeTask.swift */,
+				A12DE6B835A7D0C4375DC3C4 /* GitReadTreeOptions.swift */,
+				0F81477CA677DBDC351C23F4 /* GitCommitTreeOptions.swift */,
+				DD158644AB01474586BE5454 /* CommitTreeTask.swift */,
+			);
+			path = Tree;
+			sourceTree = "<group>";
+		};
+		CB0D1E0F0200A32DEE9A4F32 /* UpdateRef */ = {
+			isa = PBXGroup;
+			children = (
+				DD138DFC7E9F7160ABD6969B /* GitDeleteReferenceOptions.swift */,
+				C46C00D4821069B379ADA759 /* GitUpdateReferenceOptions.swift */,
+				1FA75B5EB651F3E29E9F46FD /* UpdateRefTask.swift */,
+			);
+			path = UpdateRef;
+			sourceTree = "<group>";
+		};
+		0498F4B76538E27215786CEB /* TreeTest */ = {
+			isa = PBXGroup;
+			children = (
+				66605C92846A2E3F7B1A21F5 /* TreeTest.swift */,
+			);
+			path = TreeTest;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1148,6 +1219,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AD525957CA45D7BF1598C855 /* GitDeleteReferenceOptions.swift in Sources */,
+				C50B0890E88843CC2C6266F0 /* GitUpdateReferenceOptions.swift in Sources */,
+				8C41ED6BC9EEC2DFDB5E48E2 /* GitCommitTreeResult.swift in Sources */,
+				88AEE194266F61AD12BDE2E3 /* GitWriteTreeResult.swift in Sources */,
+				9DCA1827484B9D4491906983 /* UpdateRefTask.swift in Sources */,
+				A6E28A091994A033F056EC76 /* WriteTreeTask.swift in Sources */,
+				4926A25B2EA3BEE209376F17 /* ReadTreeTask.swift in Sources */,
+				C4E3EAB75472812C3BDF2519 /* GitReadTreeOptions.swift in Sources */,
+				68728DE7FE63B08D50EC16F9 /* GitCommitTreeOptions.swift in Sources */,
+				F2D264E1F8DF35C26C5F8B83 /* CommitTreeTask.swift in Sources */,
+				628FB10D5A1D87A950A419AC /* GitRepository+Tree.swift in Sources */,
 				8408533A20D333DC005E2AA8 /* GitFile.swift in Sources */,
 				56D5FBDA2400256400875B8C /* GitStatusOptions.swift in Sources */,
 				84B122E320C9E42900DCAAAA /* ReferencesTask.swift in Sources */,
@@ -1265,6 +1347,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2DFDE7752D07EC0D47BCD0D1 /* GitDeleteReferenceOptions.swift in Sources */,
+				E8ECA5D9966B03C603669608 /* GitUpdateReferenceOptions.swift in Sources */,
+				3B1F2B3B888A81309B7B5F92 /* GitCommitTreeResult.swift in Sources */,
+				26E462D4CF5B4D9BF8005584 /* GitWriteTreeResult.swift in Sources */,
+				B0C42920DC7ED908F9AEDC54 /* TreeTest.swift in Sources */,
+				6CB24AC042010686FF69EB88 /* UpdateRefTask.swift in Sources */,
+				53F2845C8E30627EEAA6C4B7 /* WriteTreeTask.swift in Sources */,
+				E6D4721EDFC3F0BDF9DA7444 /* ReadTreeTask.swift in Sources */,
+				EC1910A65A82CF36D749657B /* GitReadTreeOptions.swift in Sources */,
+				534C34604C9B8B3ABDA1C356 /* GitCommitTreeOptions.swift in Sources */,
+				0D4B1F11CF84A2415B3C47EE /* CommitTreeTask.swift in Sources */,
+				FD3088CF06065B6EB403348A /* GitRepository+Tree.swift in Sources */,
 				56466BA4211DBBF5001EF6C3 /* RemoteUrlTask.swift in Sources */,
 				7BB2A79B23F1445200C27EAA /* GitRepository+Merge.swift in Sources */,
 				560B1A8D23FFECF000E110DE /* GitRepository+Files.swift in Sources */,

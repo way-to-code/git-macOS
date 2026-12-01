@@ -120,6 +120,18 @@ class RepositoryTask {
         try __self.finish(terminationStatus: process.terminationStatus)
     }
     
+    /// The name of the object git has written, for a command that writes one: the one line of the output that is a full
+    /// hash, SHA-1 or SHA-256. Nil when there is no such line, or more than one
+    final func writtenObjectName() -> String? {
+        let names = (output ?? "").split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { line in
+                (line.count == 40 || line.count == 64) && line.allSatisfy { $0.isHexDigit && !$0.isUppercase }
+            }
+        
+        return names.count == 1 ? names.first : nil
+    }
+    
     final func cancel() {
         process?.cancel()
         process = nil

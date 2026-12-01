@@ -50,6 +50,15 @@ public extension GitRepository {
         return try listStatus(options: statusOptions)
     }
     
+    /// Resets the current branch, the index and the working tree as the mode of the options says, as `git reset` does.
+    func reset(options: GitResetOptions) throws {
+        try ensureNoActiveOperations()
+        try validateLocalPath()
+        
+        let task = ResetTask(owner: self, options: options)
+        try task.run()
+    }
+    
     func discardChanges(in files: [String]) throws {
         try ensureNoActiveOperations()
         try validateLocalPath()

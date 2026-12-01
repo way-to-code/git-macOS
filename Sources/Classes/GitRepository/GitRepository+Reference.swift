@@ -37,4 +37,22 @@ public extension GitRepository {
         
         return reference
     }
+    
+    /// Points a reference at an object, and creates the reference when there is none, as `git update-ref` does.
+    func updateReference(options: GitUpdateReferenceOptions) throws {
+        try ensureNoActiveOperations()
+        try validateLocalPath()
+        
+        let task = UpdateRefTask(owner: self, options: options)
+        try task.run()
+    }
+    
+    /// Deletes a reference, as `git update-ref -d` does.
+    func deleteReference(options: GitDeleteReferenceOptions) throws {
+        try ensureNoActiveOperations()
+        try validateLocalPath()
+        
+        let task = UpdateRefTask(owner: self, options: options)
+        try task.run()
+    }
 }

@@ -105,6 +105,20 @@ public enum GitError: Error {
     
     /// Occurs when a new branch can not be greated
     case canNotCreateBranch(name: String, message: String)
+    
+    // MARK: - Tree
+    /// Occurs when the index can not be written as a tree, as while it has unmerged entries
+    case writeTreeError(message: String)
+    
+    /// Occurs when a tree can not be read into the index or the working tree
+    case readTreeError(message: String)
+    
+    /// Occurs when a commit can not be made of a tree
+    case commitTreeError(message: String)
+    
+    // MARK: - Reference
+    /// Occurs when a reference can not be created, moved or deleted
+    case updateReferenceError(message: String)
 }
 
 public enum RepositoryError: Error {
@@ -192,6 +206,10 @@ extension GitError: GitCommonError {
         case .invalidBranchName(_, let message): return message
         case .canNotCreateBranch(_, let message): return message
         case .initError(let message): return message
+        case .writeTreeError(let message): return message
+        case .readTreeError(let message): return message
+        case .commitTreeError(let message): return message
+        case .updateReferenceError(let message): return message
         }
     }
 }
