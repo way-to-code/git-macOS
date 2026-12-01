@@ -12,6 +12,8 @@ import Foundation
 public struct GitSparseAddOptions: ArgumentConvertible {
     /// Relative folder paths to be added to the sparse checkout.
     /// E.q. some/folder
+    ///
+    /// The repository keeps the mode it has. They are folders, not files, unless it is the mode of patterns
     public var filePaths: [String]
     
     public init(filePaths: [String]) {

@@ -13,6 +13,8 @@ import Foundation
 public struct GitSparseSetOptions: ArgumentConvertible {
     /// Relative folder paths to be added to the sparse checkout.
     /// E.q. some/folder
+    ///
+    /// They are folders, not files: git does not take a path to a file in this mode. With `noCone` they are patterns
     public var filePaths: [String]
     
     public init(filePaths: [String]) {
@@ -20,7 +22,8 @@ public struct GitSparseSetOptions: ArgumentConvertible {
     }
     
     /// When noCone is set, the input list is considered a list of patterns.
-    /// This mode has a number of drawbacks, including not working with some options like --sparse-index
+    /// This mode has a number of drawbacks, including not working with some options like --sparse-index,
+    /// and git has it deprecated
     public var noCone: Bool = false
     
     func toArguments() -> [String] {
@@ -28,9 +31,8 @@ public struct GitSparseSetOptions: ArgumentConvertible {
         
         var arguments = ["set"]
         
-        if noCone {
-            arguments.append("--no-cone")
-        }
+        // The mode is passed either way: without it git keeps the mode an earlier call has set
+        arguments.append(noCone ? "--no-cone" : "--cone")
         
         arguments.append("--")
         

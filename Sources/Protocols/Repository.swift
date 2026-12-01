@@ -257,16 +257,18 @@ public protocol Repository: AnyObject {
     /// - Parameter record: A record to be removed or nil if you want to remove the lastest stash record
     func stashDrop(record: RepositoryStashRecord?) throws
     
-    /// Add the given file paths to the sparse checkout pool.
+    /// Add the given paths to the sparse checkout pool, in the mode the repository has.
     /// The repository must be in the sparse state before performing this operation
     ///
-    /// - Parameter files: The list of files relative to the repository root to be added to the sparse pool
+    /// - Parameter files: The list of folders relative to the repository root to be added to the sparse pool.
+    /// They are folders, not files, unless the repository has the mode of patterns
     func sparseCheckoutAdd(files: [String]) throws
     
-    /// Set the given file paths to the sparse checkout pool.
+    /// Set the given folders to the sparse checkout pool, whatever mode the repository had before.
     /// The repository must be in the sparse state before performing this operation
     ///
-    /// - Parameter files: The list of files relative to the repository root to be set to the sparse pool
+    /// - Parameter files: The list of folders relative to the repository root to be set to the sparse pool.
+    /// They are folders, not files: git does not take a path to a file here
     func sparseCheckoutSet(files: [String]) throws
     
     /// Set the sparse pool with the given options

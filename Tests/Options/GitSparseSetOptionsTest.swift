@@ -24,31 +24,39 @@ final class GitSparseSetOptionsTest: XCTestCase {
         var sut = makeSUT()
         
         sut.options.filePaths = ["fileName1"]
-        sut.assertArguments(equalTo: "set -- fileName1")
+        sut.assertArguments(equalTo: "set --cone -- fileName1")
     }
     
     func test_toArguments_containsTwoFilesArgument() {
         var sut = makeSUT()
         
         sut.options.filePaths = ["fileName1", "fileName2"]
-        sut.assertArguments(equalTo: "set -- fileName1 fileName2")
+        sut.assertArguments(equalTo: "set --cone -- fileName1 fileName2")
     }
     
     func test_toArguments_escapesSpacesInFileNames() {
         var sut = makeSUT()
         
         sut.options.filePaths = ["file name with spaces"]
-        sut.assertArguments(equalTo: "set -- file name with spaces")
+        sut.assertArguments(equalTo: "set --cone -- file name with spaces")
         
         sut.options.filePaths = ["level 1/level 2"]
-        sut.assertArguments(equalTo: "set -- level 1/level 2")
+        sut.assertArguments(equalTo: "set --cone -- level 1/level 2")
     }
     
     func test_toArguments_handlesFileNamesWithDashes() {
         var sut = makeSUT()
         
         sut.options.filePaths = ["level1/level2/level3"]
-        sut.assertArguments(equalTo: "set -- level1/level2/level3")
+        sut.assertArguments(equalTo: "set --cone -- level1/level2/level3")
+    }
+    
+    func test_toArguments_passesConeWhenNoConeIsNotSet() {
+        var sut = makeSUT()
+        
+        sut.options.filePaths = ["path"]
+        sut.options.noCone = false
+        sut.assertArguments(equalTo: "set --cone -- path")
     }
     
     func test_toArguments_handlesNoCone() {
