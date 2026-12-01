@@ -105,11 +105,8 @@ public extension GitRepository {
     }
 }
 
-// MARK: - Private
-private extension GitRepository {
-    
-    /// The files of the git directory that tell an operation in progress
-    static let operationFiles = ["rebase-apply", "rebase-apply/applying", "rebase-merge", "sequencer/todo", "SQUASH_MSG"]
+// MARK: - Internal
+extension GitRepository {
     
     /// Whether a reference exists, whatever backend keeps it
     func referenceExists(_ name: String) throws -> Bool {
@@ -118,6 +115,13 @@ private extension GitRepository {
         
         return task.exists
     }
+}
+
+// MARK: - Private
+private extension GitRepository {
+    
+    /// The files of the git directory that tell an operation in progress
+    static let operationFiles = ["rebase-apply", "rebase-apply/applying", "rebase-merge", "sequencer/todo", "SQUASH_MSG"]
     
     /// The paths of files of the git directory, by their names
     func gitPaths(of names: [String]) throws -> [String: String] {
@@ -132,7 +136,7 @@ private extension GitRepository {
         let directory = URL(fileURLWithPath: localPath, isDirectory: true)
         var paths: [String: String] = [:]
         
-        // The output has the warnings of git too, so a path is found by the name it ends with, not by its line
+        // A path is found by the name it ends with: the order of the lines is not relied on
         for name in names {
             let matches = task.lines.filter { $0.hasSuffix("/" + name) }
             

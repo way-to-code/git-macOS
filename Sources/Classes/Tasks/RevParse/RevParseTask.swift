@@ -11,7 +11,7 @@ import Foundation
 
 class RevParseTask: RepositoryTask, TaskRequirable {
     
-    /// The lines of the output: one for each requested value, and the warnings of git among them
+    /// The lines of the standard output, one for each requested value
     private(set) var lines: [String] = []
     
     // MARK: - TaskRequirable
@@ -30,6 +30,6 @@ class RevParseTask: RepositoryTask, TaskRequirable {
             throw GitError.revParseError(message: output ?? "Unknown error")
         }
         
-        lines = (output ?? "").split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        lines = (standardOutput ?? "").split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
     }
 }

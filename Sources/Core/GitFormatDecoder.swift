@@ -11,9 +11,18 @@ import Foundation
 
 class GitFormatDecoder {
 
+    /// A record of the output of git that can not be read
+    struct UnreadableRecord: Error {
+        let record: String
+    }
+    
+    /// Indicates whether a record that is read, but lacks a value its object needs, is left out.
+    /// Otherwise it is an error
+    var skipsIncompleteRecords = false
+    
     // MARK: - Public
     /// Converts an output provided by git command line (with outputWriter formatter) to an array of objects
-    func decode<T: Decodable>(_ formatOutput: String) -> [T] {
+    func decode<T: Decodable>(_ formatOutput: String) throws -> [T] {
         guard formatOutput.count > 0 else {
             // empty output, fallback
             return []
@@ -28,27 +37,28 @@ class GitFormatDecoder {
             guard record.count > 0 else { continue }
             
             // before decoding a record from JSON, we must ensure, it is properly escaped
-            let escapedRecord = escapedSequence(record)
+            let data = Data(escapedSequence(record).utf8)
             
-            guard let data = escapedRecord.data(using: .utf8) else {
-                continue
-            }
-
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             
-            guard let object = try? decoder.decode(T.self, from: data) else {
-                continue
+            do {
+                objects.append(try decoder.decode(T.self, from: data))
+            } catch {
+                // What is not a record at all is never left out: the records after it may be wrong too
+                let isRead = (try? JSONSerialization.jsonObject(with: data)) != nil
+                
+                guard isRead && skipsIncompleteRecords else {
+                    throw UnreadableRecord(record: record)
+                }
             }
-            
-            objects.append(object)
         }
         
         return objects
     }
     
-    func decode<T: Decodable>(_ formatOutput: String) -> T? {
-        let objects: [T] = decode(formatOutput)
+    func decode<T: Decodable>(_ formatOutput: String) throws -> T? {
+        let objects: [T] = try decode(formatOutput)
         return objects.first
     }
     

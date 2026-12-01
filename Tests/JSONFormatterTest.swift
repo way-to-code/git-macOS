@@ -61,7 +61,7 @@ class JSONFormatterTest: XCTestCase {
             // ensure format is removed
             let jsonContent = encoder.encode().replacingOccurrences(of: "--format=", with: "")
             
-            let object: DecoderTestEntity? = decoder.decode(jsonContent)
+            let object: DecoderTestEntity? = try? decoder.decode(jsonContent)
             XCTAssert(object != nil, "Unable to decode an object for character: \(character)")
         }
     }
@@ -80,8 +80,42 @@ class JSONFormatterTest: XCTestCase {
             // A record as git writes it with the format of the encoder
             let record = "{\(quotes)content\(quotes):\(quotes)\(value)\(quotes)}\(GitFormatEncoder.lineSeparator)"
             
-            let object: DecoderTestEntity? = decoder.decode(record)
+            let object: DecoderTestEntity? = try? decoder.decode(record)
             XCTAssert(object?.content == value, "The value must be decoded as it is: \(value.debugDescription)")
         }
+    }
+    
+    func testFormatDecoderFailsOnUnreadableRecord() {
+        let decoder = GitFormatDecoder()
+        let output = "warning: not a record" + record(key: "content", value: "a")
+        
+        XCTAssertThrowsError(try decoder.decode(output) as [DecoderTestEntity],
+                             "What is not a record must not be left out")
+    }
+    
+    func testFormatDecoderFailsOnIncompleteRecord() {
+        let decoder = GitFormatDecoder()
+        let output = record(key: "other", value: "a") + record(key: "content", value: "b")
+        
+        XCTAssertThrowsError(try decoder.decode(output) as [DecoderTestEntity],
+                             "A record without a value must not be left out")
+    }
+    
+    func testFormatDecoderLeavesOutIncompleteRecordWhenAsked() throws {
+        let decoder = GitFormatDecoder()
+        decoder.skipsIncompleteRecords = true
+        let output = record(key: "other", value: "a") + record(key: "content", value: "b")
+        
+        let objects: [DecoderTestEntity] = try decoder.decode(output)
+        
+        XCTAssert(objects.map { $0.content } == ["b"],
+                  "The record without a value must be left out, and the other read")
+    }
+    
+    /// A record as git writes it with the format of the encoder
+    private func record(key: String, value: String) -> String {
+        let quotes = GitFormatEncoder.quotes
+        
+        return "{\(quotes)\(key)\(quotes):\(quotes)\(value)\(quotes)}\(GitFormatEncoder.lineSeparator)\n"
     }
 }

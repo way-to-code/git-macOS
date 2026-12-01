@@ -105,6 +105,51 @@ class ProcessSpawnTest: XCTestCase {
         try assertRunReturns(after: { process.cancel() }, process: process)
     }
     
+    func testErrorOutputGoesToItsOwnClosure() throws {
+        let script = "printf out; printf err >&2"
+        
+        var output = ""
+        var errorOutput = ""
+        let process = try ProcessSpawn(args: ["/bin/sh", "-c", script], envs: [], workingPath: nil, output: { chunk in
+            output.append(chunk)
+        }, errorOutput: { chunk in
+            errorOutput.append(chunk)
+        })
+        
+        try process.run()
+        
+        XCTAssert((output, errorOutput) == ("out", "err"), "Each output must go to its own closure")
+    }
+    
+    func testErrorOutputGoesWithStandardOneWithoutItsClosure() throws {
+        var output = ""
+        let process = try ProcessSpawn(args: ["/bin/sh", "-c", "printf err >&2"], envs: [], workingPath: nil) { chunk in
+            output.append(chunk)
+        }
+        
+        try process.run()
+        
+        XCTAssert(output == "err", "The error output must go to the only closure there is")
+    }
+    
+    func testBothOutputsAreReadToTheEnd() throws {
+        // Each output gets more than a pipe holds, so a process stops unless both are read as it writes
+        let count = 20000
+        let script = "i=0; while [ $i -lt \(count) ]; do printf 'oooooooooo'; printf 'eeeeeeeeee' >&2; i=$((i+1)); done"
+        
+        var output = ""
+        var errorOutput = ""
+        let process = try ProcessSpawn(args: ["/bin/sh", "-c", script], envs: [], workingPath: nil, output: { chunk in
+            output.append(chunk)
+        }, errorOutput: { chunk in
+            errorOutput.append(chunk)
+        })
+        
+        try process.run()
+        
+        XCTAssert((output.count, errorOutput.count) == (count * 10, count * 10), "Both outputs must be read whole")
+    }
+    
     func testCancelAfterFinishDoesNothing() throws {
         let process = try ProcessSpawn(args: ["/bin/sh", "-c", "printf done"], envs: [], workingPath: nil)
         

@@ -36,7 +36,7 @@ class RemoteListTask: RepositoryTask, TaskRequirable {
         }
         
         // parse remotes. Each remote is divided by a new line
-        let remotes = self.output?.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "\n")
+        let remotes = standardOutput?.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "\n")
         
         for remoteName in remotes ?? [] {
             remoteNames.append(String(remoteName))

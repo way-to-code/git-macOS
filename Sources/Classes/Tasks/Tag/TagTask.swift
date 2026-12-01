@@ -22,7 +22,7 @@ class TagTask: RepositoryTask, TaskRequirable {
             throw GitError.tagError(message: output ?? "Unknown error")
         }
 
-        if let output = output {
+        if let output = standardOutput {
             tags = GitTagRecordList(
                 output.trimmingCharacters(in: .newlines)
                     .components(separatedBy: "\n")

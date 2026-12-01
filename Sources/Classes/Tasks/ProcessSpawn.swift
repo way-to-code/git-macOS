@@ -63,8 +63,11 @@ final class ProcessSpawn {
     let args: [String]
     
     /// Closure to be executed when there is
-    /// some data on stdout/stderr streams.
+    /// some data on the standard output.
     private var output: OutputClosure?
+    
+    /// Closure to be executed when there is some data on the error output.
+    private var errorOutput: OutputClosure?
     
     /// The PID of the child process.
     private(set) var pid: pid_t = 0
@@ -118,17 +121,61 @@ final class ProcessSpawn {
     /// Payload information to be passed to a posix thread
     private final class Payload {
         let pipe: Pipe
+        let errorPipe: Pipe
         let output: OutputClosure?
+        let errorOutput: OutputClosure?
         let state: State
         
         init(
             pipe: Pipe,
+            errorPipe: Pipe,
             output: OutputClosure?,
+            errorOutput: OutputClosure?,
             state: State
         ) {
             self.pipe = pipe
+            self.errorPipe = errorPipe
             self.output = output
+            self.errorOutput = errorOutput
             self.state = state
+        }
+    }
+    
+    /// An output of a process as it is read
+    private struct PipeReader {
+        let pipe: Pipe
+        let output: OutputClosure?
+        
+        /// Indicates whether the process and the processes it has started have closed the output
+        private(set) var isEnded = false
+        
+        /// Bytes of a character split between two reads wait for the rest of it
+        private var pendingBytes: [UInt8] = []
+        
+        init(pipe: Pipe, output: OutputClosure?) {
+            self.pipe = pipe
+            self.output = output
+        }
+        
+        mutating func receive(_ bytes: UnsafeBufferPointer<UInt8>) {
+            pendingBytes.append(contentsOf: bytes)
+            
+            let completeLength = ProcessSpawn.completeUTF8Length(of: pendingBytes)
+            guard completeLength > 0 else { return }
+            
+            // Decode the bytes as they are: an output may contain NUL characters (e.g. git status -z)
+            output?(String(decoding: pendingBytes[0..<completeLength], as: UTF8.self))
+            pendingBytes.removeFirst(completeLength)
+        }
+        
+        mutating func end() {
+            if !pendingBytes.isEmpty {
+                output?(String(decoding: pendingBytes, as: UTF8.self))
+                pendingBytes.removeAll()
+            }
+            
+            pipe.closePipe(.read)
+            isEnded = true
         }
     }
     
@@ -139,22 +186,42 @@ final class ProcessSpawn {
     private let workingPath: String?
     
     private let pipe: Pipe
+    private let errorPipe: Pipe
     
-    public init(
+    /// Starts a process whose error output goes to the same closure as the standard one
+    public convenience init(
         args: [String],
         envs: [String],
         workingPath: String?,
         output: OutputClosure? = nil
     ) throws {
+        try self.init(args: args, envs: envs, workingPath: workingPath, output: output, errorOutput: output)
+    }
+    
+    /// - Parameters:
+    ///   - output: Gets the standard output of the process as it is written
+    ///   - errorOutput: Gets the error output of the process as it is written
+    public init(
+        args: [String],
+        envs: [String],
+        workingPath: String?,
+        output: OutputClosure?,
+        errorOutput: OutputClosure?
+    ) throws {
         (self.args, self.output, self.workingPath) = (args, output, workingPath)
+        self.errorOutput = errorOutput
         
         pipe = try Pipe()
-
+        errorPipe = try Pipe()
+        
         posix_spawn_file_actions_init(&childFDActions)
         posix_spawn_file_actions_adddup2(&childFDActions, pipe.getPipe(.write), STDOUT_FILENO)
-        posix_spawn_file_actions_adddup2(&childFDActions, pipe.getPipe(.write), STDERR_FILENO)
-        posix_spawn_file_actions_addclose(&childFDActions, pipe.getPipe(.read))
-        posix_spawn_file_actions_addclose(&childFDActions, pipe.getPipe(.write))
+        posix_spawn_file_actions_adddup2(&childFDActions, errorPipe.getPipe(.write), STDERR_FILENO)
+        
+        for childPipe in [pipe, errorPipe] {
+            posix_spawn_file_actions_addclose(&childFDActions, childPipe.getPipe(.read))
+            posix_spawn_file_actions_addclose(&childFDActions, childPipe.getPipe(.write))
+        }
         
         let argv: [UnsafeMutablePointer<CChar>?] = args.map { $0.withCString(strdup) }
         let envp: [UnsafeMutablePointer<CChar>?] = envs.map { $0.withCString(strdup) }
@@ -323,41 +390,53 @@ final class ProcessSpawn {
     func readStream() {
         func callback(x: UnsafeMutableRawPointer) -> UnsafeMutableRawPointer? {
             let payload = x.assumingMemoryBound(to: Payload.self).pointee
-            let pipe = payload.pipe
-            pipe.closePipe(.write)
+            
+            // The error output goes first: a process writes it at once, and the standard one when it has enough of it
+            var readers = [
+                PipeReader(pipe: payload.errorPipe, output: payload.errorOutput),
+                PipeReader(pipe: payload.pipe, output: payload.output)
+            ]
+            
+            for reader in readers {
+                reader.pipe.closePipe(.write)
+            }
             
             let bufferSize: size_t = ProcessSpawn.bufferSize
             let dynamicBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
             defer { dynamicBuffer.deallocate() }
             
-            // Bytes of a character split between two reads wait for the rest of it
-            var pendingBytes: [UInt8] = []
-            
-            // Read until the process and the processes it has started close their output, even after a cancellation:
-            // they are stopped then, and the output ends soon
-            while true {
-                let readBytes = read(pipe.getPipe(.read), dynamicBuffer, bufferSize)
-                guard readBytes > 0 else { break }
+            // Read until the process and the processes it has started close their outputs, even after a cancellation:
+            // they are stopped then, and the outputs end soon
+            while readers.contains(where: { !$0.isEnded }) {
+                var descriptors = readers.map {
+                    pollfd(fd: $0.isEnded ? -1 : $0.pipe.getPipe(.read), events: Int16(POLLIN), revents: 0)
+                }
                 
-                pendingBytes.append(contentsOf: UnsafeBufferPointer(start: dynamicBuffer, count: readBytes))
+                guard poll(&descriptors, nfds_t(descriptors.count), -1) >= 0 else {
+                    if errno == EINTR { continue }
+                    
+                    break
+                }
                 
-                let completeLength = ProcessSpawn.completeUTF8Length(of: pendingBytes)
-                guard completeLength > 0 else { continue }
-                
-                // Decode the bytes as they are: an output may contain NUL characters (e.g. git status -z)
-                payload.output?(String(decoding: pendingBytes[0..<completeLength], as: UTF8.self))
-                pendingBytes.removeFirst(completeLength)
+                for index in readers.indices where descriptors[index].revents != 0 {
+                    let readBytes = read(descriptors[index].fd, dynamicBuffer, bufferSize)
+                    
+                    if readBytes > 0 {
+                        readers[index].receive(UnsafeBufferPointer(start: dynamicBuffer, count: readBytes))
+                    } else if readBytes == 0 || errno != EINTR {
+                        readers[index].end()
+                    }
+                }
             }
             
-            if !pendingBytes.isEmpty {
-                payload.output?(String(decoding: pendingBytes, as: UTF8.self))
+            for index in readers.indices where !readers[index].isEnded {
+                readers[index].end()
             }
             
-            pipe.closePipe(.read)
             return nil
         }
         
-        threadPayload = Payload(pipe: pipe, output: output, state: state)
+        threadPayload = Payload(pipe: pipe, errorPipe: errorPipe, output: output, errorOutput: errorOutput, state: state)
         threadPayloadRef = UnsafeMutablePointer<Payload>.allocate(capacity: 1)
         threadPayloadRef.initialize(to: threadPayload)
         

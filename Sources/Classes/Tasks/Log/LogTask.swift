@@ -36,9 +36,11 @@ class LogTask: RepositoryTask, TaskRequirable {
     }
     
     func finish(terminationStatus: Int32) throws {
-        if terminationStatus == 0, let output = output {
-            records = GitLogRecordList(LogTask.records(from: output))
+        guard terminationStatus == 0 else {
+            throw GitError.logError(message: output ?? "Unknown error")
         }
+        
+        records = GitLogRecordList(LogTask.records(from: standardOutput ?? ""))
     }
     
     /// Reads the records from the output of git log with the format of this task

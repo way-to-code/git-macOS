@@ -26,9 +26,13 @@ class StatusTask: RepositoryTask, TaskRequirable {
     }
     
     func finish(terminationStatus: Int32) throws {
+        guard terminationStatus == 0 else {
+            throw GitError.statusError(message: output ?? "Unknown error")
+        }
+        
         status = GitFileStatusList()
         
-        if let output = self.output {
+        if let output = standardOutput {
             for fileStatus in StatusTask.parse(output: output) {
                 try? status.add(fileStatus)
             }

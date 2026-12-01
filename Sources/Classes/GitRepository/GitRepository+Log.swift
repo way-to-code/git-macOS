@@ -24,7 +24,15 @@ public extension GitRepository {
         }
         
         let task = LogTask(owner: self, options: options)
-        try task.run()
+        
+        do {
+            try task.run()
+        } catch {
+            // A branch without commits has no log, and git says so with an error
+            guard (try? referenceExists("HEAD")) == false else {
+                throw error
+            }
+        }
         
         return task.records
     }

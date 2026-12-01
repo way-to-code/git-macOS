@@ -39,11 +39,20 @@ class ReferencesTask: RepositoryTask, TaskRequirable {
     }
     
     func finish(terminationStatus: Int32) throws {
-        if terminationStatus == 0, let output = self.output {
-            let decoder = GitFormatDecoder()
-            let objects: [GitReference] = decoder.decode(output)
+        guard terminationStatus == 0 else {
+            throw GitError.referencesError(message: output ?? "Unknown error")
+        }
+        
+        // A reference to a tree or to a blob has no date and is left out
+        let decoder = GitFormatDecoder()
+        decoder.skipsIncompleteRecords = true
+        
+        do {
+            let objects: [GitReference] = try decoder.decode(standardOutput ?? "")
             
             references.append(contentsOf: objects)
+        } catch let error as GitFormatDecoder.UnreadableRecord {
+            throw GitError.referencesError(message: "A record of the output of git can not be read: \(error.record)")
         }
     }
 }

@@ -31,7 +31,7 @@ class CherryTask: RepositoryTask, TaskRequirable {
         
         var revisions: [GitCherryRevision] = []
         
-        if let output = self.output {
+        if let output = standardOutput {
             for line in output.split(separator: "\n") {
                 guard line.count > 2 else { continue }
                 

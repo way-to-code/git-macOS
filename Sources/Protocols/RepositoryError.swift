@@ -126,6 +126,16 @@ public enum GitError: Error {
     
     /// Occurs when an operation in progress can not be aborted
     case operationAbortError(message: String)
+    
+    // MARK: - Reading
+    /// Occurs when the log of a repository can not be read
+    case logError(message: String)
+    
+    /// Occurs when the status of the files of a repository can not be read
+    case statusError(message: String)
+    
+    /// Occurs when the references of a repository can not be read
+    case referencesError(message: String)
 }
 
 public enum RepositoryError: Error {
@@ -219,6 +229,9 @@ extension GitError: GitCommonError {
         case .updateReferenceError(let message): return message
         case .revParseError(let message): return message
         case .operationAbortError(let message): return message
+        case .logError(let message): return message
+        case .statusError(let message): return message
+        case .referencesError(let message): return message
         }
     }
 }

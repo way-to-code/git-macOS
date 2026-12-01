@@ -41,8 +41,11 @@ class RepositoryTask {
     /// A posix process for running a new git operation
     private var process: ProcessSpawn?
     
-    /// The final task output received from a git operation
+    /// The final task output received from a git operation: the standard output and the error one, as they came
     private(set) var output: String?
+    
+    /// The standard output alone. What git answers is read from it: git writes its warnings into the error output
+    private(set) var standardOutput: String?
     
     fileprivate weak var __self: TaskRequirable!
     
@@ -89,15 +92,9 @@ class RepositoryTask {
         }
 
         process = try ProcessSpawn(args: commandLine, envs: environmentVariables, workingPath: workingPath, output: { [weak self] (output) in
-            if self?.output == nil {
-                self?.output = ""
-            }
-            
-            self?.output?.append(output)
-            
-            DispatchQueue.main.async {
-                self?.__self.handle(output: output)
-            }
+            self?.receive(output, isError: false)
+        }, errorOutput: { [weak self] (output) in
+            self?.receive(output, isError: true)
         })
         
         try process?.run()
@@ -123,7 +120,7 @@ class RepositoryTask {
     /// The name of the object git has written, for a command that writes one: the one line of the output that is a full
     /// hash, SHA-1 or SHA-256. Nil when there is no such line, or more than one
     final func writtenObjectName() -> String? {
-        let names = (output ?? "").split(separator: "\n")
+        let names = (standardOutput ?? "").split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { line in
                 (line.count == 40 || line.count == 64) && line.allSatisfy { $0.isHexDigit && !$0.isUppercase }
@@ -135,5 +132,27 @@ class RepositoryTask {
     final func cancel() {
         process?.cancel()
         process = nil
+    }
+    
+    /// Keeps a part of the output of git, the standard or the error one, and passes it on
+    private func receive(_ part: String, isError: Bool) {
+        RepositoryTask.append(part, to: &output)
+        
+        if !isError {
+            RepositoryTask.append(part, to: &standardOutput)
+        }
+        
+        DispatchQueue.main.async { [weak self] in
+            self?.__self.handle(output: part)
+        }
+    }
+    
+    /// Adds to a text in place: an output may be large, and it comes in many parts
+    private static func append(_ part: String, to text: inout String?) {
+        if text == nil {
+            text = part
+        } else {
+            text?.append(part)
+        }
     }
 }

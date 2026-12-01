@@ -294,6 +294,7 @@
 		A785FA15A8096488A1BE0B79 /* AbortTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED66288A318B07EFFB4EA77 /* AbortTask.swift */; };
 		B0C42920DC7ED908F9AEDC54 /* TreeTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66605C92846A2E3F7B1A21F5 /* TreeTest.swift */; };
 		8171EA7432186DB85AA2FE3D /* OperationTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD33E826BE7B75A582C6892 /* OperationTest.swift */; };
+		60B80F25133D34656F96210F /* OutputTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E96C3845F38145896288C4E0 /* OutputTest.swift */; };
 		56E1C8C44F8D390607E5B742 /* GitOperationStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152B2424959BAC7BD13F6F59 /* GitOperationStatus.swift */; };
 		3685DE1AB5CA31AC406A3530 /* GitOperationStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152B2424959BAC7BD13F6F59 /* GitOperationStatus.swift */; };
 		88AEE194266F61AD12BDE2E3 /* GitWriteTreeResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5AA2FF0975C2A389579964C /* GitWriteTreeResult.swift */; };
@@ -481,6 +482,7 @@
 		8ED66288A318B07EFFB4EA77 /* AbortTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AbortTask.swift; sourceTree = "<group>"; };
 		66605C92846A2E3F7B1A21F5 /* TreeTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeTest.swift; sourceTree = "<group>"; };
 		ADD33E826BE7B75A582C6892 /* OperationTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationTest.swift; sourceTree = "<group>"; };
+		E96C3845F38145896288C4E0 /* OutputTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputTest.swift; sourceTree = "<group>"; };
 		152B2424959BAC7BD13F6F59 /* GitOperationStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitOperationStatus.swift; sourceTree = "<group>"; };
 		C5AA2FF0975C2A389579964C /* GitWriteTreeResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitWriteTreeResult.swift; sourceTree = "<group>"; };
 		67DB71436CEC80A9A73E184A /* GitCommitTreeResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitTreeResult.swift; sourceTree = "<group>"; };
@@ -908,6 +910,7 @@
 			isa = PBXGroup;
 			children = (
 				CCA6AC9BF7525DEA35BE182A /* OperationTest */,
+				F9E6BD52793AE67525E441D6 /* OutputTest */,
 				0498F4B76538E27215786CEB /* TreeTest */,
 				84B122C420C887D100DCAAAA /* Info.plist */,
 				84B122BB20C8875600DCAAAA /* CredentialsProviderTest.swift */,
@@ -1128,6 +1131,14 @@
 				ADD33E826BE7B75A582C6892 /* OperationTest.swift */,
 			);
 			path = OperationTest;
+			sourceTree = "<group>";
+		};
+		F9E6BD52793AE67525E441D6 /* OutputTest */ = {
+			isa = PBXGroup;
+			children = (
+				E96C3845F38145896288C4E0 /* OutputTest.swift */,
+			);
+			path = OutputTest;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1411,6 +1422,7 @@
 				26E462D4CF5B4D9BF8005584 /* GitWriteTreeResult.swift in Sources */,
 				3685DE1AB5CA31AC406A3530 /* GitOperationStatus.swift in Sources */,
 				8171EA7432186DB85AA2FE3D /* OperationTest.swift in Sources */,
+				60B80F25133D34656F96210F /* OutputTest.swift in Sources */,
 				B0C42920DC7ED908F9AEDC54 /* TreeTest.swift in Sources */,
 				A785FA15A8096488A1BE0B79 /* AbortTask.swift in Sources */,
 				690B79F59A1159DA5A2F7A8A /* RevParseTask.swift in Sources */,
