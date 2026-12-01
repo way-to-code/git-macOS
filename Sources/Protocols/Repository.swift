@@ -203,6 +203,14 @@ public protocol Repository: AnyObject {
     /// Performs the git cherry operation with the given options
     func cherry(options: GitCherryOptions) throws -> GitCherryResult
     
+    /// Finds the operation of git that stopped in the repository and waits to be continued or aborted: a merge, a squash merge,
+    /// a cherry pick, a revert, a rebase or patches applied from a mailbox
+    func operationStatus() throws -> GitOperationStatus
+    
+    /// Aborts an operation in progress and brings the repository back to where the operation started
+    /// - Parameter operation: The operation the status of the repository has found
+    func abortOperation(_ operation: GitOperationType) throws
+    
     /// Writes the index as a tree. The index must have no unmerged entries
     func writeTree() throws -> GitWriteTreeResult
     

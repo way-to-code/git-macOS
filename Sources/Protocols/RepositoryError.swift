@@ -119,6 +119,13 @@ public enum GitError: Error {
     // MARK: - Reference
     /// Occurs when a reference can not be created, moved or deleted
     case updateReferenceError(message: String)
+    
+    // MARK: - Operation
+    /// Occurs when the state of a repository can not be read
+    case revParseError(message: String)
+    
+    /// Occurs when an operation in progress can not be aborted
+    case operationAbortError(message: String)
 }
 
 public enum RepositoryError: Error {
@@ -210,6 +217,8 @@ extension GitError: GitCommonError {
         case .readTreeError(let message): return message
         case .commitTreeError(let message): return message
         case .updateReferenceError(let message): return message
+        case .revParseError(let message): return message
+        case .operationAbortError(let message): return message
         }
     }
 }
