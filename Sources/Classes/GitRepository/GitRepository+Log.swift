@@ -28,8 +28,9 @@ public extension GitRepository {
         do {
             try task.run()
         } catch {
-            // A branch without commits has no log, and git says so with an error
-            guard (try? referenceExists("HEAD")) == false else {
+            // A branch without commits and a reference that does not exist have nothing to list,
+            // and git says so with an error
+            guard hasMissingReference(options) else {
                 throw error
             }
         }
@@ -112,5 +113,26 @@ public extension GitRepository {
         let logOptions = GitLogOptions()
         logOptions.compareReference = .init(lhsReferenceName: lhsReferenceName, rhsReferenceName: rhsReferenceName)
         return try listLogRecords(options: logOptions)
+    }
+}
+
+// MARK: - Private
+private extension GitRepository {
+    
+    /// Whether a reference the log is asked about does not exist. A log asked about none reads the current branch
+    func hasMissingReference(_ options: GitLogOptions) -> Bool {
+        let names: [String]
+        
+        if let reference = options.reference {
+            names = reference.toArguments()
+        } else if let comparator = options.compareReference {
+            names = [comparator.lhsReferenceName, comparator.rhsReferenceName]
+        } else {
+            let included = options.includedReferences.isEmpty ? ["HEAD"] : options.includedReferences
+            
+            names = included + options.excludedReferences
+        }
+        
+        return (names.isEmpty ? ["HEAD"] : names).contains { (try? referenceExists($0)) == false }
     }
 }

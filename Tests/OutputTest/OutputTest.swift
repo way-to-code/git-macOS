@@ -119,6 +119,24 @@ final class OutputTest: XCTestCase {
                   "A branch without commits must have an empty log, not an error")
     }
     
+    func testLogOfReferenceThatDoesNotExistIsEmpty() throws {
+        let options = GitLogOptions()
+        options.includedReferences = ["missing"]
+        
+        XCTAssert(try repository.listLogRecords(options: options).records.isEmpty,
+                  "A reference that does not exist must have an empty log, not an error")
+    }
+    
+    func testComparisonWithBranchThatIsNotOnRemoteIsEmpty() throws {
+        try git("remote", "add", "origin", "\(path!)/nowhere.git")
+        let remote = try XCTUnwrap(try repository.listRemotes().remotes.first)
+        
+        let records = try repository.retrieveLogRecordsComparison(options: .pending(for: repository, in: remote))
+        
+        XCTAssert(records.records.isEmpty,
+                  "A branch that is not on the remote must compare to an empty list, not to an error")
+    }
+    
     func testReferencesAreReadBesideReferenceToTree() throws {
         try git("update-ref", "refs/tags/tree", try git("write-tree"))
         
