@@ -211,6 +211,9 @@ final class ProcessSpawn {
         (self.args, self.output, self.workingPath) = (args, output, workingPath)
         self.errorOutput = errorOutput
         
+        // Asked before the pipes are made: a pipe takes the number of an input that is closed
+        let hasInput = fcntl(STDIN_FILENO, F_GETFD) != -1
+        
         pipe = try Pipe()
         errorPipe = try Pipe()
         
@@ -221,6 +224,16 @@ final class ProcessSpawn {
         for childPipe in [pipe, errorPipe] {
             posix_spawn_file_actions_addclose(&childFDActions, childPipe.getPipe(.read))
             posix_spawn_file_actions_addclose(&childFDActions, childPipe.getPipe(.write))
+        }
+        
+        // The process gets its own outputs and the input only: every other descriptor is closed in it. A pipe of another
+        // process started at the same time would stay open in this one otherwise, and that output would end only when
+        // this process ends.
+        if hasInput {
+            posix_spawn_file_actions_addinherit_np(&childFDActions, STDIN_FILENO)
+        } else {
+            // An input that is closed can not be inherited, and the process would not start: it gets an empty one
+            posix_spawn_file_actions_addopen(&childFDActions, STDIN_FILENO, "/dev/null", O_RDONLY, 0)
         }
         
         let argv: [UnsafeMutablePointer<CChar>?] = args.map { $0.withCString(strdup) }
@@ -253,7 +266,8 @@ final class ProcessSpawn {
         posix_spawnattr_setsigmask(&attributes, &blockedSignals)
         posix_spawnattr_setsigdefault(&attributes, &defaultSignals)
         
-        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF))
+        let flags = POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_CLOEXEC_DEFAULT
+        posix_spawnattr_setflags(&attributes, Int16(flags))
         
         guard posix_spawn(&pid, argv[0], &childFDActions, &attributes, argv + [nil], envp + [nil]) == 0 else {
             throw SpawnError.canNotCreatePosixSpawn

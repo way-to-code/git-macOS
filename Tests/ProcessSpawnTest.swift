@@ -150,6 +150,21 @@ class ProcessSpawnTest: XCTestCase {
         XCTAssert((output.count, errorOutput.count) == (count * 10, count * 10), "Both outputs must be read whole")
     }
     
+    func testProcessEndsWhileProcessStartedAfterItRuns() throws {
+        let short = try ProcessSpawn(args: ["/bin/echo", "done"], envs: [], workingPath: nil)
+        let long = try ProcessSpawn(args: ["/bin/sleep", "3"], envs: [], workingPath: nil)
+        defer { long.cancel() }
+        
+        DispatchQueue.global().async {
+            try? long.run()
+        }
+        
+        let start = Date()
+        try short.run()
+        
+        XCTAssert(Date().timeIntervalSince(start) < 1, "A process started meanwhile must not keep the output of another one open")
+    }
+    
     func testCancelAfterFinishDoesNothing() throws {
         let process = try ProcessSpawn(args: ["/bin/sh", "-c", "printf done"], envs: [], workingPath: nil)
         
