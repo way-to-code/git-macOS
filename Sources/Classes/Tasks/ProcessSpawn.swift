@@ -221,10 +221,8 @@ final class ProcessSpawn {
         posix_spawn_file_actions_adddup2(&childFDActions, pipe.getPipe(.write), STDOUT_FILENO)
         posix_spawn_file_actions_adddup2(&childFDActions, errorPipe.getPipe(.write), STDERR_FILENO)
         
-        for childPipe in [pipe, errorPipe] {
-            posix_spawn_file_actions_addclose(&childFDActions, childPipe.getPipe(.read))
-            posix_spawn_file_actions_addclose(&childFDActions, childPipe.getPipe(.write))
-        }
+        // The ends of the pipes are not closed here one by one: every descriptor but the three is closed in the process
+        // anyway, and a pipe may have the number of an output the application has closed, which must stay open
         
         // The process gets its own outputs and the input only: every other descriptor is closed in it. A pipe of another
         // process started at the same time would stay open in this one otherwise, and that output would end only when
