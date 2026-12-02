@@ -47,6 +47,9 @@ class RepositoryTask {
     /// A file the standard output is written into as it is. `standardOutput` and `output` do not have it then
     var standardOutputPath: String?
     
+    /// A file the operation reads as its standard input
+    var standardInputPath: String?
+    
     /// A posix process for running a new git operation
     private var process: ProcessSpawn?
     
@@ -116,7 +119,7 @@ class RepositoryTask {
             self?.receive(output, isError: false)
         }, errorOutput: { [weak self] (output) in
             self?.receive(output, isError: true)
-        }, outputPath: standardOutputPath)
+        }, outputPath: standardOutputPath, inputPath: standardInputPath)
         
         try process?.run()
         

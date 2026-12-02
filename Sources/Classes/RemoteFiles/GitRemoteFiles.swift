@@ -124,9 +124,7 @@ public final class GitRemoteFiles {
         
         try fetchMissingObjects(absent.map { $0.name })
         
-        for entry in absent {
-            try write(entry)
-        }
+        try write(absent)
         
         return files.map { file(of: $0) }
     }
@@ -365,25 +363,57 @@ private extension GitRemoteFiles {
         try fetch.run()
     }
     
-    /// Writes a file of the branch into the folder. git writes it itself, so the content is the one git keeps,
-    /// byte for byte
-    func write(_ entry: TreeEntry) throws {
-        let url = url(of: entry.path)
-        
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        
-        let task = RawCommandTask(command: "cat-file", owner: repository, options: ["blob", entry.name], failure: GitRemoteFiles.failure)
-        task.standardOutputPath = url.path
-        
-        do {
-            try task.run()
-        } catch {
-            try? FileManager.default.removeItem(at: url)
-            throw error
+    /// Writes files of the branch into the folder, with the content git keeps, byte for byte.
+    ///
+    /// git gives all of them in one run: a run for a file takes longer than the file itself
+    func write(_ entries: [TreeEntry]) throws {
+        guard !entries.isEmpty else {
+            return
         }
         
-        if entry.mode == "100755" {
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+        let names = FileManager.default.temporaryDirectory.appendingPathComponent("git-macos-\(UUID().uuidString)")
+        let contents = names.appendingPathExtension("contents")
+        
+        defer {
+            try? FileManager.default.removeItem(at: names)
+            try? FileManager.default.removeItem(at: contents)
+        }
+        
+        try Data((entries.map { $0.name }.joined(separator: "\n") + "\n").utf8).write(to: names)
+        
+        let task = RawCommandTask(command: "cat-file", owner: repository, options: ["--batch"], failure: GitRemoteFiles.failure)
+        task.standardInputPath = names.path
+        task.standardOutputPath = contents.path
+        try task.run()
+        
+        let data = try Data(contentsOf: contents, options: .mappedIfSafe)
+        var position = data.startIndex
+        var files: [(entry: TreeEntry, content: Data)] = []
+        
+        // An object is `<name> <type> <size>`, a new line, the content of that size and a new line
+        for entry in entries {
+            guard let lineEnd = data[position...].firstIndex(of: 0x0A),
+                  let size = Int(String(decoding: data[position..<lineEnd], as: UTF8.self).split(separator: " ").last ?? ""),
+                  String(decoding: data[position..<lineEnd], as: UTF8.self).hasPrefix(entry.name + " blob "),
+                  data.endIndex - lineEnd > size else {
+                throw GitRemoteFiles.failure("The content of '\(entry.path)' can not be read")
+            }
+            
+            let start = lineEnd + 1
+            
+            files.append((entry, data[start..<start + size]))
+            position = start + size + 1
+        }
+        
+        for (entry, content) in files {
+            let url = url(of: entry.path)
+            
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try content.write(to: url)
+            
+            if entry.mode == "100755" {
+                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+            }
         }
     }
     

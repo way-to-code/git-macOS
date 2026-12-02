@@ -149,6 +149,14 @@ final class RemoteFilesTest: XCTestCase {
         XCTAssert(commands(named: "fetch").count == 1, "Every file of a call must come in one request")
     }
     
+    func testDownloadWritesFilesInOneRunOfGit() throws {
+        let files = try openFiles()
+        
+        try files.download("d", "bytes.dat")
+        
+        XCTAssert(commands(named: "cat-file").count == 1, "git must not be run for every file")
+    }
+    
     func testDownloadKeepsChangesOfFile() throws {
         let files = try openFiles()
         try files.download("d/a.txt")

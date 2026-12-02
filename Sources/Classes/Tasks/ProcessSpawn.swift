@@ -202,13 +202,16 @@ final class ProcessSpawn {
     ///   - output: Gets the standard output of the process as it is written
     ///   - errorOutput: Gets the error output of the process as it is written
     ///   - outputPath: A file the standard output is written into as it is, byte for byte. `output` gets nothing then
+    ///   - inputPath: A file the process reads as its standard input. Without it the process has the input of
+    ///     the application
     public init(
         args: [String],
         envs: [String],
         workingPath: String?,
         output: OutputClosure?,
         errorOutput: OutputClosure?,
-        outputPath: String? = nil
+        outputPath: String? = nil,
+        inputPath: String? = nil
     ) throws {
         (self.args, self.output, self.workingPath) = (args, output, workingPath)
         self.errorOutput = errorOutput
@@ -233,7 +236,9 @@ final class ProcessSpawn {
         // The process gets its own outputs and the input only: every other descriptor is closed in it. A pipe of another
         // process started at the same time would stay open in this one otherwise, and that output would end only when
         // this process ends.
-        if hasInput {
+        if let inputPath {
+            posix_spawn_file_actions_addopen(&childFDActions, STDIN_FILENO, inputPath, O_RDONLY, 0)
+        } else if hasInput {
             posix_spawn_file_actions_addinherit_np(&childFDActions, STDIN_FILENO)
         } else {
             // An input that is closed can not be inherited, and the process would not start: it gets an empty one
