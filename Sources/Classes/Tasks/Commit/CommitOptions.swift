@@ -39,17 +39,43 @@ public class GitCommitOptions: ArgumentConvertible {
         }
     }
     
+    /// A person a commit is written by
+    public struct Author {
+        
+        /// - Parameters:
+        ///   - name: A name of the person
+        ///   - email: An email of the person
+        public init(name: String, email: String) {
+            self.name = name
+            self.email = email
+        }
+        
+        /// A name of the person
+        public var name: String
+        
+        /// An email of the person
+        public var email: String
+    }
+    
     /// A message for commit must be provided
     public var message: String
     
     /// Options for manupilating files to commit
     public var files = FileOptions.all
     
+    /// The author of the commit. When nil, git takes the author from its settings, as it does for the committer, which
+    /// always comes from there
+    public var author: Author?
+    
     func toArguments() -> [String] {
         var arguments = [String]()
         
         // add file options
         arguments.append(contentsOf: files.toArguments())
+        
+        if let author = author {
+            arguments.append("--author=\(author.name) <\(author.email)>")
+        }
         
         // add a commit message
         arguments.append(contentsOf: ["-m", message])

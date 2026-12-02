@@ -102,6 +102,8 @@
 		7B239D7123E4A8D30025D052 /* RepositoryTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B239D7023E4A8D30025D052 /* RepositoryTest.swift */; };
 		7B239D7323E4AB700025D052 /* LogComparisonTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B239D7223E4AB700025D052 /* LogComparisonTest.swift */; };
 		7B2C06232BC5986E007970B3 /* GitCherryPickOptionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2C06222BC5986E007970B3 /* GitCherryPickOptionsTests.swift */; };
+		DF4661AA5922480F62829B08 /* GitCommitOptionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E1C9BC022760668ADDB93E3 /* GitCommitOptionsTests.swift */; };
+		2F00AB5BB070304574656D9E /* CommitTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6C886ECD20E45CBBB5E0612 /* CommitTest.swift */; };
 		7B33BF5D243E201E0037C818 /* CherryPickOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B33BF5C243E201E0037C818 /* CherryPickOptions.swift */; };
 		7B33BF5E243E201E0037C818 /* CherryPickOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B33BF5C243E201E0037C818 /* CherryPickOptions.swift */; };
 		7B33BF60243E24560037C818 /* CherryPickTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B33BF5F243E24560037C818 /* CherryPickTask.swift */; };
@@ -380,6 +382,8 @@
 		7B239D7023E4A8D30025D052 /* RepositoryTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryTest.swift; sourceTree = "<group>"; };
 		7B239D7223E4AB700025D052 /* LogComparisonTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogComparisonTest.swift; sourceTree = "<group>"; };
 		7B2C06222BC5986E007970B3 /* GitCherryPickOptionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCherryPickOptionsTests.swift; sourceTree = "<group>"; };
+		9E1C9BC022760668ADDB93E3 /* GitCommitOptionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitOptionsTests.swift; sourceTree = "<group>"; };
+		C6C886ECD20E45CBBB5E0612 /* CommitTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommitTest.swift; sourceTree = "<group>"; };
 		7B33BF5C243E201E0037C818 /* CherryPickOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CherryPickOptions.swift; sourceTree = "<group>"; };
 		7B33BF5F243E24560037C818 /* CherryPickTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CherryPickTask.swift; sourceTree = "<group>"; };
 		7B3EC4DE23F1A22000FCCE3B /* IndexIterator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndexIterator.swift; sourceTree = "<group>"; };
@@ -711,6 +715,7 @@
 			children = (
 				7BC679212B052DBD0014288A /* ArgumentConvertible+XCTest.swift */,
 				7B2C06222BC5986E007970B3 /* GitCherryPickOptionsTests.swift */,
+				9E1C9BC022760668ADDB93E3 /* GitCommitOptionsTests.swift */,
 				7BD0B59E2AFBF55C00D3B718 /* GitCloneOptionsTests.swift */,
 				7BC6791F2B052BE90014288A /* GitLogOptionsTest.swift */,
 				7BD0B5A42AFC06F700D3B718 /* GitSparseAddOptionsTests.swift */,
@@ -936,6 +941,7 @@
 				E9A0B971A7DE0287553A1BE8 /* SparseCheckoutTest */,
 				F9E6BD52793AE67525E441D6 /* OutputTest */,
 				0498F4B76538E27215786CEB /* TreeTest */,
+				B969EB641730C5885E9B964C /* CommitTest */,
 				84B122C420C887D100DCAAAA /* Info.plist */,
 				84B122BB20C8875600DCAAAA /* CredentialsProviderTest.swift */,
 				8413B9ED20D869E8008F6C97 /* GitReferenceListTest.swift */,
@@ -1161,6 +1167,14 @@
 				66605C92846A2E3F7B1A21F5 /* TreeTest.swift */,
 			);
 			path = TreeTest;
+			sourceTree = "<group>";
+		};
+		B969EB641730C5885E9B964C /* CommitTest */ = {
+			isa = PBXGroup;
+			children = (
+				C6C886ECD20E45CBBB5E0612 /* CommitTest.swift */,
+			);
+			path = CommitTest;
 			sourceTree = "<group>";
 		};
 		CCA6AC9BF7525DEA35BE182A /* OperationTest */ = {
@@ -1560,6 +1574,8 @@
 				7BC384C42453082C00511F0B /* GitCherryOptions.swift in Sources */,
 				56839F4B212ACFB200E161E9 /* RemoteUrlChangeTask.swift in Sources */,
 				7B2C06232BC5986E007970B3 /* GitCherryPickOptionsTests.swift in Sources */,
+				DF4661AA5922480F62829B08 /* GitCommitOptionsTests.swift in Sources */,
+				2F00AB5BB070304574656D9E /* CommitTest.swift in Sources */,
 				5673ED7D2126DD7500083229 /* GitPushOptions.swift in Sources */,
 				7B41888926B5698600145F1E /* GitReferenceName.swift in Sources */,
 				8406B5D92171FBFB00E381FD /* LogTask.swift in Sources */,
