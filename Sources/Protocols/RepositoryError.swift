@@ -136,6 +136,10 @@ public enum GitError: Error {
     
     /// Occurs when the references of a repository can not be read
     case referencesError(message: String)
+    
+    // MARK: - Remote files
+    /// Occurs when files of a remote repository can not be listed, downloaded, committed or pushed
+    case remoteFilesError(message: String)
 }
 
 public enum RepositoryError: Error {
@@ -232,6 +236,7 @@ extension GitError: GitCommonError {
         case .logError(let message): return message
         case .statusError(let message): return message
         case .referencesError(let message): return message
+        case .remoteFilesError(let message): return message
         }
     }
 }

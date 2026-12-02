@@ -25,6 +25,7 @@ Git is a high-level swift framework based on the command line Git utility in mac
 - Listing pending log records (committed locally, but not pushed yet) and upcoming log records (commited on a remote, but not presented in the working copy)
 - Working with stashes (`git stash`);
 - Basic merge (`git merge`);
+- Reading and changing a few files of a remote repository without the whole repository on the disk ([Remote files](Docs/RemoteFiles.md));
 
 `Git.framework` has no dependencies. Just clone and build.
 

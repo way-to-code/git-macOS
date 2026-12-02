@@ -39,6 +39,32 @@ class GitCommandTest: XCTestCase, RepositoryTest {
         XCTAssert(command.terminationStatus == 0, "The status must succeed")
     }
     
+    func testProgressHandlerTellsCommandFromStartToEnd() throws {
+        let repository = try createEmptyRepositoryWithCommit()
+        var events: [String] = []
+        
+        defer {
+            FileManager.removeDirectory(atPath: repository.localPath!)
+        }
+        
+        repository.progressHandler = { progress in
+            switch progress {
+            case .willRun(let arguments):
+                events.append("willRun \(arguments.first ?? "")")
+                
+            case .output:
+                events.append("output")
+                
+            case .didRun(let command):
+                events.append("didRun \(command.terminationStatus)")
+            }
+        }
+        
+        _ = try repository.listStatus()
+        
+        XCTAssert(events == ["willRun status", "didRun 0"], "A command must be told as started and as ended: \(events)")
+    }
+    
     func testLastCommandOfCallThatFails() throws {
         let repository = try createEmptyRepositoryWithCommit()
         let path = try XCTUnwrap(repository.localPath)

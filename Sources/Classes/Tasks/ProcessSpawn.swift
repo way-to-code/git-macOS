@@ -201,12 +201,14 @@ final class ProcessSpawn {
     /// - Parameters:
     ///   - output: Gets the standard output of the process as it is written
     ///   - errorOutput: Gets the error output of the process as it is written
+    ///   - outputPath: A file the standard output is written into as it is, byte for byte. `output` gets nothing then
     public init(
         args: [String],
         envs: [String],
         workingPath: String?,
         output: OutputClosure?,
-        errorOutput: OutputClosure?
+        errorOutput: OutputClosure?,
+        outputPath: String? = nil
     ) throws {
         (self.args, self.output, self.workingPath) = (args, output, workingPath)
         self.errorOutput = errorOutput
@@ -218,7 +220,11 @@ final class ProcessSpawn {
         errorPipe = try Pipe()
         
         posix_spawn_file_actions_init(&childFDActions)
-        posix_spawn_file_actions_adddup2(&childFDActions, pipe.getPipe(.write), STDOUT_FILENO)
+        if let outputPath {
+            posix_spawn_file_actions_addopen(&childFDActions, STDOUT_FILENO, outputPath, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
+        } else {
+            posix_spawn_file_actions_adddup2(&childFDActions, pipe.getPipe(.write), STDOUT_FILENO)
+        }
         posix_spawn_file_actions_adddup2(&childFDActions, errorPipe.getPipe(.write), STDERR_FILENO)
         
         // The ends of the pipes are not closed here one by one: every descriptor but the three is closed in the process

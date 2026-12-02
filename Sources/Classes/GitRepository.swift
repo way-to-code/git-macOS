@@ -295,7 +295,8 @@ public class GitRepository: Repository {
     var activeTask: RepositoryTask?
     
     /// Keeps a command the repository has run, with the password of its credentials provider masked.
-    func recordCommand(arguments: [String], terminationStatus: Int32, output: String) {
+    @discardableResult
+    func recordCommand(arguments: [String], terminationStatus: Int32, output: String) -> GitCommand {
         let command = GitCommand(arguments: arguments.map { outputByRemovingSensitiveData(from: $0) },
                                  terminationStatus: terminationStatus,
                                  output: outputByRemovingSensitiveData(from: output))
@@ -304,6 +305,26 @@ public class GitRepository: Repository {
         defer { lastCommandLock.unlock() }
         
         _lastCommand = command
+        
+        return command
+    }
+    
+    /// Gets every command of git the repository runs, as the command goes: its start, what git writes and its end.
+    /// It is for a log of what a call has done.
+    ///
+    /// It is called while a call of the repository runs, and by the time the call returns it has got everything
+    /// of that call. It may be called on another thread than the call, never on two at once: it must not touch
+    /// the interface without going to the main thread, and must not call the repository. Set it before the calls
+    /// it is for, not while one runs
+    public var progressHandler: ((GitCommandProgress) -> Void)?
+    
+    /// A part of the output of git with the password of the credentials provider masked. Nothing else changes in it
+    func outputByMaskingPassword(in output: String) -> String {
+        guard let password = credentialsProvider.escapedPassword, !password.isEmpty else {
+            return output
+        }
+        
+        return output.replacingOccurrences(of: password, with: String(repeating: "*", count: password.count))
     }
 }
 

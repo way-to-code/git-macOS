@@ -38,6 +38,15 @@ class RepositoryTask {
     /// A git operation parameters
     private(set) var parameters = [String]()
     
+    /// Settings of git for this operation alone, as `name=value`: they are passed with `-c` before the command
+    var configuration = [String]()
+    
+    /// Variables the operation gets in its environment, besides the ones every operation has
+    var environment = [String: String]()
+    
+    /// A file the standard output is written into as it is. `standardOutput` and `output` do not have it then
+    var standardOutputPath: String?
+    
     /// A posix process for running a new git operation
     private var process: ProcessSpawn?
     
@@ -78,11 +87,19 @@ class RepositoryTask {
             commandLine.append(path)
         }
         
+        for setting in configuration {
+            commandLine.append("-c")
+            commandLine.append(setting)
+        }
+        
         commandLine.append(__self.name)
         commandLine.append(contentsOf: parameters)
         
         // notify about a task 
         repository.delegate?.repository(repository, willStartTaskWithArguments: commandLine)
+        
+        let arguments = ([__self.name] + parameters).map { repository.outputByMaskingPassword(in: $0) }
+        repository.progressHandler?(.willRun(arguments: arguments))
         
         var environmentVariables = [String]()
         
@@ -91,11 +108,15 @@ class RepositoryTask {
             environmentVariables.append("HOME=\(String(cString:home))")
         }
 
+        for (name, value) in environment {
+            environmentVariables.append("\(name)=\(value)")
+        }
+        
         process = try ProcessSpawn(args: commandLine, envs: environmentVariables, workingPath: workingPath, output: { [weak self] (output) in
             self?.receive(output, isError: false)
         }, errorOutput: { [weak self] (output) in
             self?.receive(output, isError: true)
-        })
+        }, outputPath: standardOutputPath)
         
         try process?.run()
         
@@ -110,9 +131,11 @@ class RepositoryTask {
         }
         
         // Before the task finishes: it throws when git fails, and the command must be there to say what failed
-        repository.recordCommand(arguments: [__self.name] + parameters,
-                                 terminationStatus: process.terminationStatus,
-                                 output: output ?? "")
+        let command = repository.recordCommand(arguments: [__self.name] + parameters,
+                                               terminationStatus: process.terminationStatus,
+                                               output: output ?? "")
+        
+        repository.progressHandler?(.didRun(command))
         
         try __self.finish(terminationStatus: process.terminationStatus)
     }
@@ -140,6 +163,10 @@ class RepositoryTask {
         
         if !isError {
             RepositoryTask.append(part, to: &standardOutput)
+        }
+        
+        if let repository, let progressHandler = repository.progressHandler {
+            progressHandler(.output(repository.outputByMaskingPassword(in: part)))
         }
         
         DispatchQueue.main.async { [weak self] in
