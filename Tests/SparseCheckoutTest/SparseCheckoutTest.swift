@@ -16,6 +16,10 @@ final class SparseCheckoutTest: XCTestCase {
     private var path: String!
     private var repository: GitRepository!
     
+    private var git: SystemGit {
+        return SystemGit(atPath: path)
+    }
+    
     override func setUpWithError() throws {
         path = try FileManager.createTemporaryDirectory()
         
@@ -79,25 +83,5 @@ private extension SparseCheckoutTest {
         
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try text.write(to: url, atomically: true, encoding: .utf8)
-    }
-    
-    /// Runs git and returns what it wrote, trimmed
-    @discardableResult
-    func git(_ arguments: String...) throws -> String {
-        let process = Process()
-        let pipe = Pipe()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = ["-c", "user.name=Test", "-c", "user.email=test@example.com"] + arguments
-        process.currentDirectoryURL = URL(fileURLWithPath: path)
-        process.standardOutput = pipe
-        process.standardError = Pipe()
-        
-        try process.run()
-        let output = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        
-        XCTAssert(process.terminationStatus == 0, "git \(arguments.joined(separator: " ")) failed")
-        
-        return String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

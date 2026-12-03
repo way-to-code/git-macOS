@@ -27,20 +27,20 @@ final class RemoteFilesTest: XCTestCase {
         events = []
         
         try FileManager.default.createDirectory(atPath: "\(root!)/source", withIntermediateDirectories: true)
-        try git(in: "source", "init", "-q")
+        try git(in: "source")("init", "-q")
         try write("a", to: "source/d/a.txt")
         try write("c", to: "source/d/sub/c.txt")
         try write("tool", to: "source/d/tool.sh")
         try bytes.write(to: URL(fileURLWithPath: "\(root!)/source/bytes.dat"))
-        try git(in: "source", "add", ".")
-        try git(in: "source", "update-index", "--chmod=+x", "d/tool.sh")
-        try git(in: "source", "commit", "-q", "-m", "initial")
-        branch = try git(in: "source", "symbolic-ref", "--short", "HEAD")
+        try git(in: "source")("add", ".")
+        try git(in: "source")("update-index", "--chmod=+x", "d/tool.sh")
+        try git(in: "source")("commit", "-q", "-m", "initial")
+        branch = try git(in: "source")("symbolic-ref", "--short", "HEAD")
         
-        try git(in: "", "clone", "-q", "--bare", "source", "server.git")
-        try git(in: "server.git", "config", "uploadpack.allowFilter", "true")
-        try git(in: "server.git", "config", "uploadpack.allowAnySHA1InWant", "true")
-        try git(in: "server.git", "config", "receive.advertisePushOptions", "true")
+        try git(in: "")("clone", "-q", "--bare", "source", "server.git")
+        try git(in: "server.git")("config", "uploadpack.allowFilter", "true")
+        try git(in: "server.git")("config", "uploadpack.allowAnySHA1InWant", "true")
+        try git(in: "server.git")("config", "receive.advertisePushOptions", "true")
     }
     
     override func tearDown() {
@@ -250,7 +250,7 @@ final class RemoteFilesTest: XCTestCase {
         
         try files.commit("d/a.txt", message: "changed")
         
-        XCTAssert(try git(in: files.folder, "show", "HEAD:d/a.txt") == "a changed", "The commit must have the content of the disk")
+        XCTAssert(try SystemGit(folder: files.folder)("show", "HEAD:d/a.txt") == "a changed", "The commit must have the content of the disk")
     }
     
     func testCommitTakesOnlyNamedFile() throws {
@@ -259,7 +259,7 @@ final class RemoteFilesTest: XCTestCase {
         
         try files.commit("d/a.txt", message: "changed")
         
-        XCTAssert(try git(in: files.folder, "diff", "--name-only", "HEAD~1", "HEAD") == "d/a.txt",
+        XCTAssert(try SystemGit(folder: files.folder)("diff", "--name-only", "HEAD~1", "HEAD") == "d/a.txt",
                   "A changed file that is not named must stay out of the commit")
     }
     
@@ -279,7 +279,7 @@ final class RemoteFilesTest: XCTestCase {
         
         try files.commit("d/tool.sh", message: "changed")
         
-        XCTAssert(try git(in: files.folder, "ls-tree", "HEAD", "d/tool.sh").hasPrefix("100755"), "An executable must stay one")
+        XCTAssert(try SystemGit(folder: files.folder)("ls-tree", "HEAD", "d/tool.sh").hasPrefix("100755"), "An executable must stay one")
     }
     
     func testCommitAddsFileBranchDoesNotHave() throws {
@@ -288,7 +288,7 @@ final class RemoteFilesTest: XCTestCase {
         
         try files.commit("new/n.txt", message: "new")
         
-        XCTAssert(try git(in: files.folder, "show", "HEAD:new/n.txt") == "new", "The file must be added to the branch")
+        XCTAssert(try SystemGit(folder: files.folder)("show", "HEAD:new/n.txt") == "new", "The file must be added to the branch")
     }
     
     func testCommitOfChanges() throws {
@@ -297,7 +297,7 @@ final class RemoteFilesTest: XCTestCase {
         
         try files.commit(try files.changes(), message: "changed")
         
-        XCTAssert(try git(in: files.folder, "diff", "--name-only", "HEAD~1", "HEAD") == "d/a.txt\nd/new.txt",
+        XCTAssert(try SystemGit(folder: files.folder)("diff", "--name-only", "HEAD~1", "HEAD") == "d/a.txt\nd/new.txt",
                   "Every change must be in the commit")
     }
     
@@ -306,7 +306,7 @@ final class RemoteFilesTest: XCTestCase {
         
         let commit = try files.commit("d/a.txt", message: "changed").commit
         
-        XCTAssert(try git(in: files.folder, "rev-parse", "HEAD") == commit, "The branch must be moved to the commit")
+        XCTAssert(try SystemGit(folder: files.folder)("rev-parse", "HEAD") == commit, "The branch must be moved to the commit")
     }
     
     func testCommitFetchesNoFiles() throws {
@@ -337,7 +337,7 @@ final class RemoteFilesTest: XCTestCase {
         
         try files.push()
         
-        XCTAssert(try git(in: "server.git", "show", "HEAD:d/a.txt") == "a changed", "The server must have the commit")
+        XCTAssert(try git(in: "server.git")("show", "HEAD:d/a.txt") == "a changed", "The server must have the commit")
     }
     
     func testPushKeepsEveryFileOfBranchOnServer() throws {
@@ -346,7 +346,7 @@ final class RemoteFilesTest: XCTestCase {
         
         try files.push()
         
-        XCTAssert(try git(in: "server.git", "ls-tree", "-r", "--name-only", "HEAD") == "bytes.dat\nd/a.txt\nd/sub/c.txt\nd/tool.sh",
+        XCTAssert(try git(in: "server.git")("ls-tree", "-r", "--name-only", "HEAD") == "bytes.dat\nd/a.txt\nd/sub/c.txt\nd/tool.sh",
                   "The pushed commit must have every file of the branch")
     }
     
@@ -366,8 +366,8 @@ final class RemoteFilesTest: XCTestCase {
         let files = try changedFiles()
         try files.commit("d/a.txt", message: "changed")
         try write("c of another", to: "source/d/sub/c.txt")
-        try git(in: "source", "commit", "-q", "-am", "another")
-        try git(in: "source", "push", "-q", "../server.git", "HEAD")
+        try git(in: "source")("commit", "-q", "-am", "another")
+        try git(in: "source")("push", "-q", "../server.git", "HEAD")
         
         XCTAssertThrowsError(try files.push(), "Commits of the server must not be written over")
     }
@@ -464,7 +464,7 @@ private extension RemoteFilesTest {
     
     /// How many files of the branch the object has not fetched
     func missingFiles(of files: GitRemoteFiles) throws -> Int {
-        let objects = try git(in: files.folder, "rev-list", "--objects", "--no-walk", "--missing=print", "HEAD^{tree}")
+        let objects = try SystemGit(folder: files.folder)("rev-list", "--objects", "--no-walk", "--missing=print", "HEAD^{tree}")
         
         return objects.split(separator: "\n").filter { $0.hasPrefix("?") }.count
     }
@@ -487,32 +487,7 @@ private extension RemoteFilesTest {
         try text.write(to: url, atomically: true, encoding: .utf8)
     }
     
-    @discardableResult
-    func git(in folder: String, _ arguments: String...) throws -> String {
-        return try git(in: URL(fileURLWithPath: "\(root!)/\(folder)"), arguments)
-    }
-    
-    @discardableResult
-    func git(in folder: URL, _ arguments: String...) throws -> String {
-        return try git(in: folder, arguments)
-    }
-    
-    /// Runs git in a folder and returns what it wrote, trimmed
-    func git(in folder: URL, _ arguments: [String]) throws -> String {
-        let process = Process()
-        let pipe = Pipe()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = ["-c", "user.name=Test", "-c", "user.email=test@example.com"] + arguments
-        process.currentDirectoryURL = folder
-        process.standardOutput = pipe
-        process.standardError = Pipe()
-        
-        try process.run()
-        let output = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        
-        XCTAssert(process.terminationStatus == 0, "git \(arguments.joined(separator: " ")) failed")
-        
-        return String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+    func git(in folder: String) -> SystemGit {
+        return SystemGit(atPath: "\(root!)/\(folder)")
     }
 }

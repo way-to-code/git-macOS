@@ -21,6 +21,10 @@ final class LogRangeTest: XCTestCase {
     private var path: String!
     private var repository: GitRepository!
 
+    private var git: SystemGit {
+        return SystemGit(atPath: path)
+    }
+
     override func setUpWithError() throws {
         path = try FileManager.createTemporaryDirectory()
 
@@ -110,17 +114,5 @@ final class LogRangeTest: XCTestCase {
 private extension LogRangeTest {
     func commit(_ message: String) throws {
         try git("commit", "-q", "--allow-empty", "-m", message)
-    }
-
-    func git(_ arguments: String...) throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = ["-c", "user.name=Test", "-c", "user.email=test@example.com"] + arguments
-        process.currentDirectoryURL = URL(fileURLWithPath: path)
-
-        try process.run()
-        process.waitUntilExit()
-
-        XCTAssert(process.terminationStatus == 0, "git \(arguments.joined(separator: " ")) failed")
     }
 }

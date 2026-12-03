@@ -16,6 +16,10 @@ final class TreeTest: XCTestCase {
     private var path: String!
     private var repository: GitRepository!
     
+    private var git: SystemGit {
+        return SystemGit(atPath: path)
+    }
+    
     override func setUpWithError() throws {
         path = try FileManager.createTemporaryDirectory()
         
@@ -274,25 +278,5 @@ private extension TreeTest {
     
     func exists(_ name: String) -> Bool {
         return FileManager.default.fileExists(atPath: "\(path!)/\(name)")
-    }
-    
-    /// Runs git and returns what it wrote, trimmed; a command that may fail says so
-    @discardableResult
-    func git(_ arguments: String..., failing: Bool = false) throws -> String {
-        let process = Process()
-        let pipe = Pipe()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = ["-c", "user.name=Test", "-c", "user.email=test@example.com"] + arguments
-        process.currentDirectoryURL = URL(fileURLWithPath: path)
-        process.standardOutput = pipe
-        process.standardError = Pipe()
-        
-        try process.run()
-        let output = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        
-        XCTAssert(failing || process.terminationStatus == 0, "git \(arguments.joined(separator: " ")) failed")
-        
-        return String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

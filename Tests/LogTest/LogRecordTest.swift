@@ -14,6 +14,10 @@ final class LogRecordTest: XCTestCase {
     private var path: String!
     private var repository: GitRepository!
 
+    private var git: SystemGit {
+        return SystemGit(atPath: path)
+    }
+
     override func setUpWithError() throws {
         path = try FileManager.createTemporaryDirectory()
 
@@ -75,19 +79,7 @@ final class LogRecordTest: XCTestCase {
 // MARK: - Repository
 private extension LogRecordTest {
     func commit(_ message: String, date: String = "1700000000 +0000") throws {
-        try git("commit", "-q", "--allow-empty", "--cleanup=verbatim", "-m", message, environment: ["GIT_COMMITTER_DATE": date])
-    }
-
-    func git(_ arguments: String..., environment: [String: String] = [:]) throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = ["-c", "user.name=Test", "-c", "user.email=test@example.com"] + arguments
-        process.currentDirectoryURL = URL(fileURLWithPath: path)
-        process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
-
-        try process.run()
-        process.waitUntilExit()
-
-        XCTAssert(process.terminationStatus == 0, "git \(arguments.joined(separator: " ")) failed")
+        let git = SystemGit(atPath: path, environment: ["GIT_COMMITTER_DATE": date])
+        try git("commit", "-q", "--allow-empty", "--cleanup=verbatim", "-m", message)
     }
 }

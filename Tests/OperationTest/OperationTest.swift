@@ -20,6 +20,10 @@ final class OperationTest: XCTestCase {
     private var path: String!
     private var repository: GitRepository!
     
+    private var git: SystemGit {
+        return SystemGit(atPath: path, environment: ["GIT_EDITOR": "true"])
+    }
+    
     override func setUpWithError() throws {
         path = try FileManager.createTemporaryDirectory()
         
@@ -220,26 +224,5 @@ private extension OperationTest {
     
     func write(_ text: String, to name: String) throws {
         try text.write(toFile: "\(path!)/\(name)", atomically: true, encoding: .utf8)
-    }
-    
-    /// Runs git and returns what it wrote, trimmed; a command that may fail says so
-    @discardableResult
-    func git(_ arguments: String..., failing: Bool = false) throws -> String {
-        let process = Process()
-        let pipe = Pipe()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = ["-c", "user.name=Test", "-c", "user.email=test@example.com"] + arguments
-        process.currentDirectoryURL = URL(fileURLWithPath: path)
-        process.environment = ProcessInfo.processInfo.environment.merging(["GIT_EDITOR": "true"]) { $1 }
-        process.standardOutput = pipe
-        process.standardError = Pipe()
-        
-        try process.run()
-        let output = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        
-        XCTAssert(failing || process.terminationStatus == 0, "git \(arguments.joined(separator: " ")) failed")
-        
-        return String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
