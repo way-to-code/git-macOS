@@ -116,6 +116,10 @@ public enum GitError: Error {
     /// Occurs when a commit can not be made of a tree
     case commitTreeError(message: String)
     
+    // MARK: - Variable
+    /// Occurs when git can not tell a logical variable, as who commits when it knows no name or email
+    case variableError(message: String)
+    
     // MARK: - Reference
     /// Occurs when a reference can not be created, moved or deleted
     case updateReferenceError(message: String)
@@ -230,6 +234,7 @@ extension GitError: GitCommonError {
         case .writeTreeError(let message): return message
         case .readTreeError(let message): return message
         case .commitTreeError(let message): return message
+        case .variableError(let message): return message
         case .updateReferenceError(let message): return message
         case .revParseError(let message): return message
         case .operationAbortError(let message): return message

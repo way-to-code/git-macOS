@@ -222,6 +222,10 @@ public protocol Repository: AnyObject {
     /// - Parameter options: The tree, the message and the parents of the commit
     func commitTree(options: GitCommitTreeOptions) throws -> GitCommitTreeResult
     
+    /// The value of a logical variable of git, as `git var` shows it: `value(of: .committer)` is the person git writes
+    /// as the committer of a commit made now
+    func value<Value>(of variable: GitVariable<Value>) throws -> Value
+    
     /// Points a reference at an object, and creates the reference when there is none
     /// - Parameter options: The reference and the object
     func updateReference(options: GitUpdateReferenceOptions) throws
